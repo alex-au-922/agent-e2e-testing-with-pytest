@@ -1,4 +1,4 @@
-"""Run six live demos in order, or use --all for all eleven experiments."""
+"""Run seven live demos in order, or use --all for all twelve experiments."""
 
 import argparse
 import subprocess
@@ -7,18 +7,19 @@ from pathlib import Path
 
 SCENES = {
     "book": (12, "帮小林报一个位。两边嘅编号系咪一样？"),
-    "words": (16, "助手净系话报咗名，张表会唔会有记录？"),
-    "bug": (25, "助手又交咗一次表，应该仲有几个位？"),
-    "fix": (29, "改好咗，再跑头先嗰个测试"),
-    "timeouts": (30, "交表前后各试一次超时，结果会唔会唔同？"),
-    "restart": (34, "重开之后，仲攞唔攞得返张回执？"),
-    "gap": (39, "抽起重启测试，边一行冇行过？"),
-    "report": (40, "加返个测试，第 97 行仲红唔红？"),
-    "wrong": (43, "特登派错回执，覆盖率会唔会跌？"),
-    "race": (46, "两个人争最后一个位，边个报到名？"),
-    "refactor": (49, "改咗个方法名，原本嘅测试仲用唔用得？"),
+    "model": (17, "两次都话结果未知，个剧本会唔会叫第三次工具？"),
+    "words": (18, "助手净系话报咗名，张表会唔会有记录？"),
+    "bug": (27, "助手又交咗一次表，应该仲有几个位？"),
+    "fix": (31, "改好咗，再跑头先嗰个测试"),
+    "timeouts": (32, "交表前后各试一次超时，结果会唔会唔同？"),
+    "restart": (36, "重开之后，仲攞唔攞得返张回执？"),
+    "gap": (41, "抽起重启测试，边一行冇行过？"),
+    "report": (42, "加返个测试，第 97 行仲红唔红？"),
+    "wrong": (45, "特登派错回执，覆盖率会唔会跌？"),
+    "race": (48, "两个人争最后一个位，边个报到名？"),
+    "refactor": (51, "改咗个方法名，原本嘅测试仲用唔用得？"),
 }
-LIVE: tuple[str, ...] = ("book", "bug", "fix", "restart", "report", "refactor")
+LIVE: tuple[str, ...] = ("book", "model", "bug", "fix", "restart", "report", "refactor")
 ROOT = Path(__file__).resolve().parent
 
 

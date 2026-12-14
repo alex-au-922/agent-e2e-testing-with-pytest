@@ -116,8 +116,12 @@ def test_model_rejects_a_result_without_a_booking_id(
 def test_model_stops_when_the_outcome_is_unknown_after_retry() -> None:
     model = ScriptedModel()
     first_call = requested_call(model, PROMPT)
+    print("收到确认单  →  要求调用 reserve")
+
     retry_call = requested_call(model, [tool_reply(first_call, OUTCOME_UNKNOWN)])
     assert retry_call != first_call
+    print("第一次结果未知  →  再要求调用一次 reserve")
 
     with pytest.raises(RuntimeError, match="still unknown after one retry"):
         stream_events(model, [tool_reply(retry_call, OUTCOME_UNKNOWN)])
+    print("第二次结果未知  →  停低报错，冇第三次调用")
