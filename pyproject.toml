@@ -1,0 +1,37 @@
+[project]
+name = "hkpug-agent-testing-demo"
+version = "0.1.0"
+description = "Exercise an agent's tool retries and recovery through its public CLI."
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "boto3>=1.40",
+    "pydantic>=2",
+    "strands-agents==1.64.0",
+]
+
+[dependency-groups]
+dev = [
+    "boto3-stubs[dynamodb]",
+    "coverage>=7.14,<8",
+    "pyright",
+    "pytest",
+    "ruff",
+    "testcontainers>=4.13,<5",
+]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+include = ["agent_testing_demo", "tests", "demo.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.coverage.run]
+branch = true
+source = ["agent_testing_demo"]
+parallel = true
+patch = ["_exit"]
+
+[tool.ruff]
+target-version = "py314"
