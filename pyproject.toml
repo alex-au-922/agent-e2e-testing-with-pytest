@@ -21,7 +21,7 @@ dev = [
 
 [tool.pyright]
 typeCheckingMode = "strict"
-include = ["agent_testing_demo", "tests", "demo.py"]
+include = ["agent_testing_demo", "tests", "demo.py", "stage.py"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

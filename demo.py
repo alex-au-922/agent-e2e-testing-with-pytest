@@ -84,6 +84,8 @@ def report(scenario: str) -> None:
     target = Path("htmlcov", scenario)
     if scenario == "report":
         run("coverage", "report", "-m", "--fail-under=100")
+    elif scenario == "gap":
+        run("coverage", "report", "-m")
     run("coverage", "html", "--show-contexts", "-d", str(target))
     report_file = ROOT / target / "index.html"
     print(f"报告  {report_file.as_uri()}", flush=True)
@@ -100,6 +102,12 @@ def report(scenario: str) -> None:
         if text.strip() == "os._exit(CRASH_EXIT_CODE)"
     ]
     contexts = coverage.get_data().contexts_by_lineno(str(source)).get(crash_line, [])
+    if scenario == "gap":
+        missing = coverage.analysis2(str(source))[3]
+        if crash_line not in missing or contexts:
+            raise RuntimeError(f"Expected a gap at booking.py:{crash_line}")
+        print(f"未跑到  booking.py 第 {crash_line} 行  写入后立即退出", flush=True)
+        return
     node_id = f"tests/test_booking.py::{RECOVERY}"
     if node_id not in contexts:
         raise RuntimeError(f"Missing {node_id} at booking.py:{crash_line}")
@@ -108,14 +116,16 @@ def report(scenario: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("scene", choices=[*CASES, "refactor", "report", "wrong"])
+    parser.add_argument("scene", choices=[*CASES, "refactor", "gap", "report", "wrong"])
     scene: str = parser.parse_args().scene
     if scene == "wrong":
         wrong_receipt()
         return
-    if scene in ("restart", "report"):
+    if scene in ("gap", "restart", "report"):
         run("coverage", "erase")
-    if scene == "report":
+    if scene == "gap":
+        run("coverage", "run", "-m", "pytest", "-q", "-k", f"not {RECOVERY}")
+    elif scene == "report":
         run("coverage", "run", "-m", "pytest", "-q")
     elif scene == "refactor":
         with TemporaryDirectory(prefix="rename-") as directory:
@@ -131,7 +141,7 @@ def main() -> None:
                 run(*args, cwd=scratch)
         else:
             run(*args)
-    if scene in ("restart", "report"):
+    if scene in ("gap", "restart", "report"):
         report(scene)
 
 
