@@ -6,7 +6,7 @@ return function()
     if injected or target ~= "DynamoDB_20120810.TransactWriteItems" then
         return
     end
-    injected = true
+    injected = mode ~= "timeout-twice"
 
     if mode == "timeout-after-commit" then
         ngx.req.read_body()
@@ -20,7 +20,7 @@ return function()
         local receipt = request.TransactItems[1].Put.Item.booking_id.S
         ngx.log(ngx.NOTICE, "timeout-after-commit: saved ", receipt)
     else
-        ngx.log(ngx.NOTICE, "timeout-before-commit: first write held at OpenResty")
+        ngx.log(ngx.NOTICE, mode, ": first write held at OpenResty")
     end
 
     -- Keep the response pending past the SDK's two-second read timeout.

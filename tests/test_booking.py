@@ -3,8 +3,9 @@ import os
 import re
 import subprocess
 import sys
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack, closing
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, TypedDict, cast
@@ -12,15 +13,12 @@ from uuid import uuid4
 
 import boto3
 import pytest
-from strands.types.content import Messages
-from strands.types.streaming import StreamEvent
 from testcontainers.core.container import DockerContainer
 from testcontainers.core.network import Network
-from testcontainers.core.wait_strategies import HttpWaitStrategy
+from testcontainers.core.wait_strategies import HttpWaitStrategy, LogMessageWaitStrategy
 
-from agent_testing_demo.booking import BookingStore
-from agent_testing_demo.booking import book as run_booking
-from agent_testing_demo.scripted_model import ScriptedModel
+from agent_testing_demo.__main__ import MODEL_ID
+from tests.local_model import model_file
 
 if TYPE_CHECKING:
     from mypy_boto3_dynamodb import DynamoDBClient
@@ -42,7 +40,6 @@ class FaultProxy:
 
 
 class BookingResult(TypedDict):
-    agent_reply: str
     booking_id: str
     tool_call_ids: list[str]
     tool_calls: int
@@ -54,17 +51,57 @@ def docker_network() -> Iterator[Network]:
         yield network
 
 
+def local_service(image: str, port: int) -> DockerContainer:
+    service = DockerContainer(image)
+    # Docker supports a host address plus a dynamic port. Testcontainers types
+    # expose only the simpler integer form, which binds every host interface.
+    service.ports[str(port)] = ("127.0.0.1", None)  # pyright: ignore[reportArgumentType]
+    return service
+
+
+def inference(network: Network) -> DockerContainer:
+    return (
+        DockerContainer(
+            "ghcr.io/ggml-org/llama.cpp:server"
+            "@sha256:9547102e04ebb17443c8251ee0dd7fddfe4ecfe5a770d8a8dfba6ad12abc84b0"
+        )
+        .with_network(network)
+        .with_network_aliases("inference")
+        .with_volume_mapping(model_file(), "/models/booking.gguf", mode="ro")
+        .with_command(
+            f"-m /models/booking.gguf --alias {MODEL_ID} --host 0.0.0.0 --port 8080 "
+            "--no-ui --jinja --reasoning off --parallel 2 --ctx-size 8192 "
+            "--threads 6 --temp 0 --seed 42"
+        )
+        .waiting_for(
+            LogMessageWaitStrategy("listening on http").with_startup_timeout(120)
+        )
+    )
+
+
 @pytest.fixture(scope="session")
-def endpoint(docker_network: Network) -> Iterator[str]:
+def endpoint(docker_network: Network, request: pytest.FixtureRequest) -> Iterator[str]:
     port = 4566
-    with (
-        DockerContainer("floci/floci:2.3.0")
+    floci = (
+        local_service(
+            "floci/floci:2.3.0"
+            "@sha256:e0b292df4dc9559b7b1bf4f51bdda4bb8e269276236438cd03cae661260ea8a9",
+            port,
+        )
         .with_network(docker_network)
         .with_network_aliases("floci")
-        .with_exposed_ports(port)
-        .waiting_for(HttpWaitStrategy(port, "/_floci/health")) as container
-    ):
-        yield f"http://{container.get_container_host_ip()}:{container.get_exposed_port(port)}"
+        .waiting_for(HttpWaitStrategy(port, "/_floci/health"))
+    )
+    with ExitStack() as services:
+        if getattr(request, "param", "proxy") == "proxy":
+            services.enter_context(inference(docker_network))
+            floci.with_env("FLOCI_SERVICES_BEDROCK_RUNTIME_BACKEND", "proxy")
+            floci.with_env(
+                "FLOCI_SERVICES_BEDROCK_RUNTIME_PROXY_URL", "http://inference:8080/v1"
+            )
+            floci.with_env("FLOCI_SERVICES_BEDROCK_RUNTIME_PROXY_PASSTHROUGH", "true")
+        services.enter_context(floci)
+        yield f"http://{floci.get_container_host_ip()}:{floci.get_exposed_port(port)}"
 
 
 @pytest.fixture
@@ -77,12 +114,12 @@ def fault_proxy(
     scripts = Path(__file__).with_name("openresty")
     port = 8080
     with (
-        DockerContainer(
+        local_service(
             "openresty/openresty:1.29.2.5-1-alpine"
-            "@sha256:57ff12584886d4bdcd415b52580ef194d06f361ebaeb07f9155b1af8ac957cf6"
+            "@sha256:57ff12584886d4bdcd415b52580ef194d06f361ebaeb07f9155b1af8ac957cf6",
+            port,
         )
         .with_network(docker_network)
-        .with_exposed_ports(port)
         .with_volume_mapping(
             scripts / "nginx.conf", "/usr/local/openresty/nginx/conf/nginx.conf"
         )
@@ -151,12 +188,12 @@ def book(
             "--confirmation-id",
             confirmation_id,
             "--prompt",
-            "Please finish my confirmed booking.",
+            "我确认报名，帮我留一个位。",
         ],
         capture_output=True,
         text=True,
         check=False,
-        timeout=20,
+        timeout=150,
         env={**os.environ, "OTEL_SDK_DISABLED": "true"},
     )
 
@@ -164,7 +201,6 @@ def book(
 def booking_result(process: subprocess.CompletedProcess[str]) -> BookingResult:
     assert process.returncode == 0, process.stderr
     result = cast(BookingResult, json.loads(process.stdout))
-    assert result["agent_reply"] == result["booking_id"]
     call_ids = result["tool_call_ids"]
     assert result["tool_calls"] == len(call_ids) == len(set(call_ids))
     return result
@@ -198,7 +234,10 @@ def test_one_confirmation_takes_one_seat(table: BookingTable) -> None:
 
     print(f"报名回执  {result['booking_id']}")
     print(f"独立查表  {booking_ids[0]}")
-    print(f"报名 {len(booking_ids)} 笔  |  空位 10 → {remaining}  |  编号一致")
+    print(
+        f"工具执行 {result['tool_calls']} 次  |  名单 {len(booking_ids)} 笔  |  "
+        f"剩 {remaining} 个位  |  编号一致"
+    )
 
 
 def test_separate_confirmations_make_separate_bookings(table: BookingTable) -> None:
@@ -235,7 +274,7 @@ def test_retry_reserves_one_seat(table: BookingTable, fault_proxy: FaultProxy) -
     print(f"重试回执  {result['booking_id']}")
     print(
         f"确认 1 次  |  工具执行 {result['tool_calls']} 次  |  "
-        f"报名 {len(booking_ids)} 笔  |  空位 10 → {remaining}"
+        f"名单 {len(booking_ids)} 笔  |  剩 {remaining} 个位"
     )
     assert remaining == 9, "一次确认只能占一个名额"
     assert booking_ids == [result["booking_id"]]
@@ -335,26 +374,75 @@ def test_invalid_stored_booking_id_leaves_capacity_unchanged(
     assert {"pk": {"S": "booking#confirmed-1"}, "booking_id": {"N": "123"}} in items
 
 
-class TextOnlyModel(ScriptedModel):
-    async def stream(
-        self, messages: Messages, *args: object, **kwargs: object
-    ) -> AsyncIterator[StreamEvent]:
-        yield {"messageStart": {"role": "assistant"}}
-        yield {
-            "contentBlockDelta": {"delta": {"text": "I have confirmed your booking."}}
-        }
-        yield {"contentBlockStop": {}}
-        yield {"messageStop": {"stopReason": "end_turn"}}
-
-
-def test_text_only_reply_cannot_complete_booking(table: BookingTable) -> None:
-    with pytest.raises(RuntimeError, match=r"The agent did not complete the booking\."):
-        run_booking(
-            BookingStore(table.client, table.name),
-            TextOnlyModel(),
-            "confirmed-1",
-            "Please finish my confirmed booking.",
-        )
+def test_model_requests_tool_without_writing(table: BookingTable) -> None:
+    # Ask Bedrock for the next action, with no executor attached.
+    runtime = boto3.client(  # pyright: ignore[reportUnknownMemberType]
+        "bedrock-runtime",
+        endpoint_url=table.endpoint,
+        region_name="us-east-1",
+        aws_access_key_id="test",
+        aws_secret_access_key="test",
+    )
+    with closing(runtime):
+        for prompt, reason in [
+            ("我确认报名，帮我留一个位。", "tool_use"),
+            ("我净系问吓，唔报名。", "end_turn"),
+        ]:
+            print(f"「{prompt}」")
+            response = runtime.converse(
+                modelId=MODEL_ID,
+                messages=[{"role": "user", "content": [{"text": prompt}]}],
+                toolConfig={
+                    "tools": [
+                        {
+                            "toolSpec": {
+                                "name": "reserve",
+                                "description": "Reserve the seat the caller already confirmed.",
+                                "inputSchema": {
+                                    "json": {"type": "object", "properties": {}}
+                                },
+                            }
+                        }
+                    ]
+                },
+                inferenceConfig={"maxTokens": 72, "temperature": 0.0},
+            )
+            output = response["output"]
+            assert "message" in output
+            content = output["message"]["content"]
+            assert response["stopReason"] == reason, content
+            if reason == "tool_use":
+                (call,) = [block["toolUse"] for block in content if "toolUse" in block]
+                assert call["name"] == "reserve"
+                print(f"确认报名  |  {MODEL_ID} → toolUse  {call['name']}")
+            else:
+                assert all("toolUse" not in block for block in content)
+                assert any(block.get("text") for block in content)
+                print(f"只系查询  |  {MODEL_ID} → 文字答复，冇叫工具")
 
     assert persisted_state(table) == (10, [])
-    print("模型只说已确认  |  应用拒绝发回执  |  报名 0 笔  |  空位 10")
+    print("净系问模型  |  工具执行 0 次  |  名单 0 笔  |  剩 10 个位")
+
+
+@pytest.mark.parametrize("fault_proxy", ["timeout-twice"], indirect=True)
+def test_two_timeouts_stop_without_a_receipt(
+    table: BookingTable, fault_proxy: FaultProxy
+) -> None:
+    rejected = book(table, endpoint=fault_proxy.endpoint)
+
+    assert rejected.returncode != 0
+    assert "The agent did not complete the booking." in rejected.stderr
+    assert rejected.stdout == ""
+    _, log = fault_proxy.container.get_logs()
+    assert log.count(b"timeout-twice:") == 2
+    assert persisted_state(table) == (10, [])
+
+
+@pytest.mark.parametrize("endpoint", ["stub"], indirect=True, scope="session")
+def test_text_only_reply_cannot_complete_booking(table: BookingTable) -> None:
+    rejected = book(table)
+    assert rejected.returncode != 0
+    assert "The agent did not complete the booking." in rejected.stderr
+    assert rejected.stdout == ""
+    assert persisted_state(table) == (10, [])
+    print("Floci 默认回复  |  冇执行工具  |  冇发回执  |  报名 0 笔  |  空位 10")

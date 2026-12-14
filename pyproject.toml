@@ -11,7 +11,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "boto3-stubs[dynamodb]",
+    "boto3-stubs[bedrock-runtime,dynamodb]",
     "coverage>=7.14,<8",
     "pyright",
     "pytest",

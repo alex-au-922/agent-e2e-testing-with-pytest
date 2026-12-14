@@ -6,54 +6,56 @@
 
 AWS Community Day 广州 · Alex Au · Hong Kong Python User Group
 
-[PowerPoint（简体粤语）](presentation/agent-e2e-guangzhou.pptx) · [台上提示](PRESENTER.md) · [逐页讲稿](presentation/notes.md) · [实跑输出节录](presentation/demo-output.md)
+[PowerPoint（简体粤语）](presentation/agent-e2e-guangzhou.pptx) · [台上提示](PRESENTER.md) · [逐页讲稿](presentation/notes.md) · [实跑输出节录](presentation/demo-output.md) · [图标来源](presentation/NOTICE.md)
 
 ## 喺自己部机试一次
 
-装好 [uv](https://docs.astral.sh/uv/)，启动本机 [Docker](https://www.docker.com/products/docker-desktop/)。仓库暂时系私有，下载需要 GitHub 权限。已经有副本就喺项目目录用 `git pull --ff-only` 更新。
+先装好 [uv](https://docs.astral.sh/uv/)，启动本机 [Docker](https://www.docker.com/products/docker-desktop/)。仓库暂时系私有，有权限先可以下载。已经有副本就喺项目目录用 `git pull --ff-only` 更新。
 
 ```sh
 git clone https://github.com/alex-au-922/agent-e2e-testing-with-pytest.git
 cd agent-e2e-testing-with-pytest
 uv sync --locked --python 3.14
-uv run --locked demo.py book
+uv run --locked demo.py prepare
 ```
 
-第一次要上网下载 Python 依赖同容器镜像。测试会自动开 Floci、建表、放入 10 个空位，做完就清理。唔使 AWS 账号、模型密钥、环境变量开关，亦唔使另外装模型。请用本机 Docker，只向本地服务运行演示。
+`prepare` 一次过试三样嘢。第一，报一个位，回执要同名单对得上。第二，写入后拖住回复，重试只可以扣一个位。第三，问本机模型两个问题，唔执行工具。预期见到 `3 passed`。
 
-由头放映会见到 45 页，编辑画面另外有 10 页畀问答用。跟住台上试，开 `uv run --locked stage.py`，按 Enter 顺住跑 `book`、`model`、`bug`、`fix`、`restart`、`report`、`refactor`。输入名称可以跳去指定一段，`q` 离开。想试齐 12 段就用 `uv run --locked stage.py --all`。
+第一次需要联网下载 Python 依赖、容器镜像同 [Qwen3 1.7B Q8_0 模型档](https://huggingface.co/Qwen/Qwen3-1.7B-GGUF)（约 1.83 GB）。[下载程序](tests/local_model.py) 固定版本同 SHA-256，验过档案先畀容器唯读载入。以后用返 `~/.cache/hkpug-agent-e2e/Qwen3-1.7B-Q8_0.gguf`。唔使另外装模型服务、登入 AWS 或者设环境变量。
 
-### 第一次开唔到
+想跟现场顺序试，开 `uv run --locked --offline stage.py`，按 Enter 顺住跑七段。输入名称可以跳去指定一段，`q` 离开。想试齐十二段就加 `--all`。`--offline` 限制 uv 联网，容器镜像同模型档要预先备好。测试完会关服务同删表，模型档会留低。
 
-- GitHub 话搵唔到仓库，先确认登录紧获授权嘅账号。私有仓库未开放下载。
-- 开唔到容器，先跑 `docker info`。要见到 Server 部分，确认 Docker 已开同当前账号用得到。初次下载失败就先检查联网同镜像下载权限。
-- 跑 `uv run --locked python -V` 应见到 Python 3.14。依赖未齐就先联网跑返上面嗰条 `uv sync`。
-- 测试会自己开 Floci 同 OpenResty。唔使另开 AWS 服务，亦唔使改云端权限。要确认环境正常，先跑 `book`，再跑 `fix`。
+## Floci 接咩请求，边个负责推理？
 
-## 唔开 Docker，点样试个助手会唔会再交表？
+[报名程序](agent_testing_demo/__main__.py) 用同一个地址连 Floci。佢有两个 AWS 接口，一条问模型，一条写名单。
 
-做完 `uv sync` 就可以试呢一段。唔使下载模型，亦唔使连去网上嘅模型服务。
+| 想做咩 | 程序用咩接口 | 喺部机度发生咩事 |
+| --- | --- | --- |
+| 问下一步做咩 | Bedrock Runtime `Converse` | Floci 转交畀 [llama.cpp](https://github.com/ggml-org/llama.cpp)，本机 Qwen 拣要唔要叫工具 |
+| 真系交表 | DynamoDB `TransactWriteItems` | Strands 执行 `reserve`，工具用 boto3 交畀 Floci，一齐写名单同扣位 |
+| 核对结果 | DynamoDB `Scan` | pytest 另外开一条连接，读同一张表，数人数、数空位、对编号 |
+
+[Floci 2.3.0](https://github.com/floci-io/floci/blob/2.3.0/docs/services/bedrock-runtime.md) 默认嘅 `stub` 只会回固定文字。正常报名用 `proxy`，由 [pytest](tests/test_booking.py) 开 Floci 同模型服务。Floci 将 `qwen3-1.7b` 呢个模型名传去 Docker 网络内嘅 llama.cpp。应用冇直连模型，模型服务亦冇开放主机端口。测试用本机假凭据，唔使云端推理。故障示范会喺同一个地址前面加 OpenResty。
 
 ```sh
 uv run --locked demo.py model
+uv run --locked demo.py book
+uv run --locked demo.py words
 ```
 
-[ScriptedModel](agent_testing_demo/scripted_model.py) 系呢个项目自己写嘅 Python 类，实现咗 [Strands 嘅模型接口](https://strandsagents.com/latest/documentation/docs/user-guide/concepts/model-providers/custom_model_provider/)。佢按剧本发出「请执行报名工具」嘅指示。[呢条 pytest 测试](tests/test_scripted_model.py) 自己扮报名工具，话畀佢知两次都等唔到回执。
+- **`model`** 净系问模型。`我确认报名，帮我留一个位。` 得到 `toolUse reserve`。`我净系问吓，唔报名。` 得到文字回复。呢次冇执行器，pytest 查到 0 笔，仲有 10 个位。测试睇动作，唔逐只字对佢点答。
+- **`book`** 由用户平时用嘅命令开始。Strands 收到要求先真系叫工具，张表多 1 笔，剩 9 个位。回执用工具攞到嘅原编号，唔使模型抄一次。
+- **`words`** 特登开一个用默认设置嘅 Floci 做对照。佢有回复，但工具冇写入，报名程序拒绝发回执。如果正常示范嘅模型启动失败，测试会失败，唔会自动转用默认回复。
 
-```python
-model = ScriptedModel()
-first_call = requested_call(model, PROMPT)
+### 点解张回执要由工具出？
 
-retry_call = requested_call(model, [tool_reply(first_call, OUTCOME_UNKNOWN)])
-assert retry_call != first_call
+我试过单独叫模型照抄一串编号。嗰次工具畀嘅尾段系 `b97d796169c9`，模型写成 `b97d8c6169c9`。睇落好似一张真飞，拎去门口就对唔到。呢个系早期试模型见过一次嘅结果，唔代表平时抄错嘅比例。后面 `wrong` 会特登改错程序一行，等每次都可以重现「张飞对唔到」嘅后果。
 
-with pytest.raises(RuntimeError, match="still unknown after one retry"):
-    stream_events(model, [tool_reply(retry_call, OUTCOME_UNKNOWN)])
-```
+### 第一次开唔到
 
-第一次话「结果未知」，剧本要求再试一次。第二次都未知，就要停低报错。见到 `1 passed`，代表佢识得停。**呢次要求交表两次，实际执行工具零次。** 仲未验到小林有冇位。
-
-换返 `book` 或 `fix`，[入口](agent_testing_demo/__main__.py) 会将 `ScriptedModel()` 交畀 [报名程序](agent_testing_demo/booking.py)。Strands 照剧本真系调用 `reserve`，工具经 boto3 写入 Floci 里面嗰张本机报名表。pytest 另外查表，自己数有几笔、剩几个位，再对回执。呢段先试到由用户入口去到名单嘅行为。
+- `docker info` 要睇到 Server。`uv run --locked python -V` 应该系 Python 3.14。第一次下载要连到 GitHub Container Registry、Docker Hub 同 Hugging Face。
+- 模型档校验失败就停低，核实缓存路径同下载来源。可以先将有问题嘅档案改名留底，再联网跑 `prepare`。唔好喺台上先下载。
+- 现场开唔到 Docker 或模型，用[实跑记录](presentation/demo-output.md)对结果，讲明系预演。`model` 都需要 Docker。
 
 ## 亲眼睇一次多扣，跟住改好佢
 
@@ -68,7 +70,7 @@ uv run --locked demo.py fix
 
 1. [nginx.conf](tests/openresty/nginx.conf) 入面嘅 `access_by_lua_block` 会执行 [booking_fault.lua](tests/openresty/booking_fault.lua)。今次只处理第一笔报名写入，重试照常转发。
 2. `ngx.location.capture` 先将申请转交畀 Floci。收到写入成功嘅回应之后，`ngx.sleep(4)` 先至等多 4 秒。张名单已经有小林，仲有 9 个位。
-3. 报名工具只等 2 秒。等唔到回音就交返「结果未知」，剧本叫助手再交一次。pytest 查表直接去 Floci，唔经呢个代理。
+3. 报名工具只等 2 秒。等唔到回音就交返「结果未知」，程式准再问一次，Qwen 今次要求助手再交。pytest 查表直接去 Floci，唔经呢个代理。
 
 | 可以直接睇到嘅结果 | 错版 `bug` | 修正版 `fix` |
 | --- | --- | --- |
@@ -92,7 +94,7 @@ def test_one_confirmation_takes_one_seat(table: BookingTable) -> None:
     assert booking_ids == [result["booking_id"]]
 ```
 
-`booking_ids` 要同右手边嘅清单完全一样。有多一笔、少一笔、或者派错编号，都会报错。`booking_result` 亦会核对程序退出状态同助手答嘅编号。超时用例另查代理记录同工具次数，证明确实发生咗重试。
+`booking_ids` 要同右手边嘅清单完全一样。有多一笔、少一笔、或者派错编号，都会报错。`booking_result` 亦会核对程序退出状态同工具调用号。超时用例另查代理记录同工具次数，证明确实发生咗重试。
 
 你可以拣一个做多次就会出事嘅动作，例如领券。特登令派完券嗰次回应迟到，从用户入口再试，自己去查户口。张券应该得一张，券号要同画面一致。就算你嘅应用冇 Agent，AI 改完代码之后都可以用返呢条测试验收。
 
@@ -103,25 +105,25 @@ def test_one_confirmation_takes_one_seat(table: BookingTable) -> None:
 | 页 | 指令 | 现场睇边度 |
 | --- | --- | --- |
 | 12 | `uv run --locked demo.py book` | 独立查表，回执编号要对得上 |
-| 17 | `uv run --locked demo.py model` | 只试剧本。第一次结果未知就要求再交，第二次就停。工具实际执行 0 次。 |
-| 18 | `uv run --locked demo.py words` | 模型净系讲成功，冇回执，仲有 10 个位 |
+| 17 | `uv run --locked demo.py model` | 问 Qwen 两句，睇工具请求同文字回复。未执行工具，仲有 10 位 |
+| 18 | `uv run --locked demo.py words` | Floci 默认固定回复，冇回执，仲有 10 个位 |
 | 27 | `uv run --locked demo.py bug` | 只确认一次，扣咗两个位 |
 | 31 | `uv run --locked demo.py fix` | 同样超时，重试攞返原编号 |
 | 32 | `uv run --locked demo.py timeouts` | 写入前、写入后分别超时，最后都剩 9 位 |
 | 36 | `uv run --locked demo.py restart` | 写完就退出，重开攞返原回执 |
-| 41 | `uv run --locked demo.py gap` | 抽起重启测试，20 个都过，报告第 97 行仲系红色 |
+| 41 | `uv run --locked demo.py gap` | 抽起重启测试，13 个都过，报告第 121 行仲系红色 |
 | 42 | `uv run --locked demo.py report` | 加返重启测试，点开 `1 ctx` 睇测试名 |
 | 45 | `uv run --locked demo.py wrong` | 故意派错编号，覆盖率仲系 100%，3 个测试唔过 |
 | 48 | `uv run --locked demo.py race` | 两个人争最后一位只可以有一个成功，同一份确认交两次就要攞到同一个编号 |
-| 51 | `uv run --locked demo.py refactor` | 改内部方法名同调用位置，原来 21 个测试照过 |
+| 51 | `uv run --locked demo.py refactor` | 改内部方法名同调用位置，原来 14 个测试照过 |
 
 `restart`、`gap`、`report`、`wrong` 分别产生 `htmlcov/<名称>/index.html`。HTML 喺本机生成，四份可以并排睇。头三条会清理之前嘅原始覆盖数据，同一个目录请逐条跑。
 
 ## 开表、写入同重开程序
 
-1. [pytest](tests/test_booking.py) 用 Testcontainers 开 Docker 网络同 Floci。成轮测试共用 Floci，每个用例一张新表。`book()` 启动真嘅 [Python 报名命令](agent_testing_demo/__main__.py)，测试用另一条连接直接读 Floci 嘅 DynamoDB API。
+1. [pytest](tests/test_booking.py) 用 Testcontainers 开 Docker 网络同 Floci。正常用例共用同一组服务，每条测试有自己一张新表。`book()` 启动真嘅 [Python 报名命令](agent_testing_demo/__main__.py)，测试用另一条连接直接读 Floci 嘅 DynamoDB API。
 2. 入口用 Pydantic 验资料。应用保管确认号，只畀 [Strands Agent](agent_testing_demo/booking.py) 一个可以调用嘅工具。模型负责拣下一步，同一份申请嘅确认号始终由应用提供。
-3. `timeouts` 仲会试埋第一次根本未写入。两种情况代理都等 4 秒再回 504。SDK 第 2 秒已经读超时，每个请求只试一次。第二次调用由助手发起。
+3. `timeouts` 仲会试埋第一次根本未写入。两种情况代理都等 4 秒再回 504。SDK 第 2 秒已经读超时，每个请求只试一次。[Strands](agent_testing_demo/booking.py) 每轮只准执行一个动作，第一次结果未知先容许再问模型。模型可以叫工具重试一次。连续两次都超时，就停低，唔派回执。
 4. [资料库写入](agent_testing_demo/booking.py) 将加一笔报名同扣位放喺同一笔事务。确认号未用过、仲有位，先会一齐写入。遇到冲突就查旧记录，查得到先交返原编号。
 5. `--crash-after-commit` 模拟写完即刻中断。退出码 75 系本例约定。pytest 先查表，再用同一份确认启动全新程序。新程序冇收到测试记低嘅回执编号。
 
@@ -135,12 +137,12 @@ uv run --locked ruff format --check .
 uv run --locked pyright
 ```
 
-21 个测试入面有 10 个经命令行做端到端测试，11 个直接试 Python 接口。`model` 同 `words` 都属于后者。外层 `coverage run -m pytest` 记录直接调用嘅 Python 接口。pytest 嘅 `book()` 另外用 `coverage run --context` 包住每个报名命令，带埋完整测试名。
+14 个测试入面有 12 个由报名命令进入，`model` 直接试 Floci 嘅模型接口，另外一条确认载入模块时唔会自动报名。外层 `coverage run -m pytest` 记录直接调用嘅 Python 接口。pytest 嘅 `book()` 另外用 `coverage run --context` 包住每个报名命令，带埋完整测试名。
 
-[配置](pyproject.toml) 入面 `parallel = true` 令每个程序分开储数据，`patch = ["_exit"]` 喺程序主动用 `os._exit` 离开前先储低。`coverage combine` 合并，`coverage html --show-contexts` 出报告。打开 `htmlcov/report/index.html`，拣 `booking.py`，去第 97 行 `os._exit(CRASH_EXIT_CODE)`，按 `1 ctx` 睇边个测试行过。突然断电或者强制结束程序就冇呢个保证。
+[配置](pyproject.toml) 入面 `parallel = true` 令每个程序分开储数据，`patch = ["_exit"]` 喺程序主动用 `os._exit` 离开前先储低。`coverage combine` 合并，`coverage html --show-contexts` 出报告。打开 `htmlcov/report/index.html`，拣 `booking.py`，去第 121 行 `os._exit(CRASH_EXIT_CODE)`，按 `1 ctx` 睇边个测试行过。突然断电或者强制结束程序就冇呢个保证。
 
-报告只计 `agent_testing_demo/` 里面嘅 Python 包括剧本模型，120 条可执行语句同 24 个分支结果全部行过。类型检查块嘅排除行会喺报告列明。测试、演示脚本、Lua、第三方库同云服务唔计入分母。故意派错回执照样可以有 100%，比较实际结果先捉到个错。
+报告只计 `agent_testing_demo/` 里面嘅 Python 代码，96 条可执行语句同 12 个分支结果全部行过。类型检查块嘅排除行会喺报告列明。测试、演示脚本、Lua、第三方库同云服务唔计入分母。故意派错回执照样可以有 100%，比较实际结果先捉到个错。
 
 ## 上线之前仲要试乜
 
-呢套本机测试固定咗模型下一步，假设小林已经获授权。真模型识唔识重试、AWS 权限同事务实况、反应时间同资源开支，都要另外验。并发测试开两个独立程序，验证最后结果，唔保证两个请求同一刻到达。
+今次用固定版本嘅 Qwen、两句粤语输入同已确认嘅申请。温度调到 0 都唔保证次次会拣同一动作。换模型、换问法或者换机器要再试。上线之前要另验授权、AWS 服务差异、反应时间同资源开支。并发测试开两个独立程序，验证最后结果，唔保证两个请求同一刻到达。

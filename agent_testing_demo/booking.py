@@ -3,20 +3,25 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
-from botocore.exceptions import ReadTimeoutError
+from botocore.exceptions import ClientError, ReadTimeoutError
 from strands import (
     Agent,
     ToolContext,
     tool,  # pyright: ignore[reportUnknownVariableType]
 )
-from strands.models import Model
-
-from .scripted_model import OUTCOME_UNKNOWN
+from strands.hooks import BeforeModelCallEvent, BeforeToolCallEvent
+from strands.models import BedrockModel
+from strands.tools.executors import SequentialToolExecutor
 
 if TYPE_CHECKING:
     from mypy_boto3_dynamodb import DynamoDBClient
 
 CRASH_EXIT_CODE = 75
+BOOKING_INSTRUCTIONS = (
+    "You handle confirmed event bookings. Use the reserve tool once to book the seat. "
+    "If the tool returns outcome_unknown, try reserve once more. "
+    "Never request a second seat."
+)
 
 
 @dataclass(frozen=True)
@@ -65,14 +70,13 @@ class BookingStore:
 @dataclass(frozen=True)
 class BookingResult:
     booking_id: str
-    agent_reply: str
     tool_calls: int
     tool_call_ids: tuple[str, ...]
 
 
 def book(
     store: BookingStore,
-    model: Model,
+    model: BedrockModel,
     confirmation_id: str,
     prompt: str,
     *,
@@ -80,30 +84,59 @@ def book(
 ) -> BookingResult:
     tool_call_ids: list[str] = []
     receipt: str | None = None
+    failure: ClientError | ValueError | None = None
+    allow_turn = True
+    allow_tool = False
+
+    # Each model turn can request at most one action. Only an ambiguous first
+    # write permits another turn. The model still has to choose the tool.
+    def start_turn(event: BeforeModelCallEvent) -> None:
+        nonlocal allow_turn, allow_tool
+        event.cancel = not allow_turn
+        allow_tool, allow_turn = allow_turn, False
+
+    def limit_tools(event: BeforeToolCallEvent[Agent]) -> None:
+        nonlocal allow_tool
+        event.cancel_tool = not allow_tool
+        allow_tool = False
 
     @tool(context=True)
     def reserve(tool_context: ToolContext[Agent]) -> str:
         """Reserve the seat the caller already confirmed."""
-        nonlocal receipt
+        nonlocal receipt, allow_turn, failure
         call_id = tool_context.tool_use["toolUseId"]
         tool_call_ids.append(call_id)
         try:
             booking_id, created = store.reserve(confirmation_id)
         except ReadTimeoutError:
-            return OUTCOME_UNKNOWN
+            allow_turn = len(tool_call_ids) == 1
+            return "outcome_unknown"
+        except (ClientError, ValueError) as exc:
+            # Strands translates tool errors into messages. Preserve the cause for the CLI.
+            failure = exc
+            raise
 
         if created and crash_after_commit:
             # Local crash drill: the transaction succeeded but the caller saw no receipt.
             os._exit(CRASH_EXIT_CODE)
 
         receipt = booking_id
-        return booking_id
+        return "booked"
 
-    result = Agent(model=model, tools=[reserve], callback_handler=None)(prompt)
-    if receipt is None or result.stop_reason != "end_turn":
+    agent = Agent(
+        model=model,
+        system_prompt=BOOKING_INSTRUCTIONS,
+        tools=[reserve],
+        tool_executor=SequentialToolExecutor(),
+        callback_handler=None,
+    )
+    agent.hooks.add_callback(BeforeModelCallEvent, start_turn)
+    agent.hooks.add_callback(BeforeToolCallEvent, limit_tools)
+    agent(prompt)
+    if failure is not None:
+        raise failure
+    if receipt is None:
         raise RuntimeError("The agent did not complete the booking.")
 
-    reply = "".join(
-        block["text"] for block in result.message["content"] if "text" in block
-    )
-    return BookingResult(receipt, reply, len(tool_call_ids), tuple(tool_call_ids))
+    # Return the tool's receipt directly. No second transcription by the LLM.
+    return BookingResult(receipt, len(tool_call_ids), tuple(tool_call_ids))

@@ -7,14 +7,14 @@ from pathlib import Path
 
 SCENES = {
     "book": (12, "帮小林报一个位。两边嘅编号系咪一样？"),
-    "model": (17, "两次都话结果未知，个剧本会唔会叫第三次工具？"),
-    "words": (18, "助手净系话报咗名，张表会唔会有记录？"),
+    "model": (17, "Qwen 叫人交表，张名单就一定有小林？"),
+    "words": (18, "Floci 净系回一句固定嘅文字，会唔会出回执？"),
     "bug": (27, "助手又交咗一次表，应该仲有几个位？"),
     "fix": (31, "改好咗，再跑头先嗰个测试"),
     "timeouts": (32, "交表前后各试一次超时，结果会唔会唔同？"),
     "restart": (36, "重开之后，仲攞唔攞得返张回执？"),
     "gap": (41, "抽起重启测试，边一行冇行过？"),
-    "report": (42, "加返个测试，第 97 行仲红唔红？"),
+    "report": (42, "加返个测试，写完就退出嗰行仲红唔红？"),
     "wrong": (45, "特登派错回执，覆盖率会唔会跌？"),
     "race": (48, "两个人争最后一个位，边个报到名？"),
     "refactor": (51, "改咗个方法名，原本嘅测试仲用唔用得？"),
@@ -44,7 +44,7 @@ def play(scene: str) -> None:
     if scene == "bug" and not any("assert 8 == 9" in line for line in output):
         raise SystemExit("今次冇见到多扣一个位。睇返上面，查清楚点解唔过。")
     if scene == "wrong" and not (
-        any("3 failed, 18 passed" in line for line in output)
+        any("3 failed, 11 passed" in line for line in output)
         and any(line.startswith("TOTAL") and "100%" in line for line in output)
     ):
         raise SystemExit("派错回执呢段同预期唔同。睇返边几个测试唔过同埋覆盖率。")

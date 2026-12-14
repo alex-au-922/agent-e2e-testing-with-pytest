@@ -15,7 +15,7 @@ AFTER = "test_retry_reserves_one_seat[timeout-after-commit]"
 RECOVERY = "test_fresh_process_recovers_booking_after_commit"
 CASES = {
     "book": "test_one_confirmation_takes_one_seat",
-    "model": "test_model_stops_when_the_outcome_is_unknown_after_retry",
+    "model": "test_model_requests_tool_without_writing",
     "words": "test_text_only_reply_cannot_complete_booking",
     "bug": AFTER,
     "fix": AFTER,
@@ -117,10 +117,15 @@ def report(scenario: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("scene", choices=[*CASES, "refactor", "gap", "report", "wrong"])
+    parser.add_argument(
+        "scene", choices=[*CASES, "prepare", "refactor", "gap", "report", "wrong"]
+    )
     scene: str = parser.parse_args().scene
-    if scene == "model":
-        run("pytest", "-q", "-s", f"tests/test_scripted_model.py::{CASES[scene]}")
+    if scene == "prepare":
+        print("准备本机模型、Floci 同 OpenResty。第一次需要联网下载。", flush=True)
+        checks = " or ".join(CASES[name] for name in ("model", "book", "fix"))
+        run("pytest", "-q", "-s", "--tb=short", "-k", checks)
+        print("准备好。台上跑 uv run --locked --offline stage.py")
         return
     if scene == "wrong":
         wrong_receipt()

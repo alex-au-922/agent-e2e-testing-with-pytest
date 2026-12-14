@@ -92,17 +92,17 @@ AI 帮我写少咗好多行 code，但系小林入唔入到场，仲系我要验
 
 **04:37–04:52**
 
-想试坏个程序，又唔想郁正式嗰张名单。pytest 代小林交表，Floci 喺本机畀张表我哋查。
+想试坏个程序，又唔想郁正式名单。今次连问 AI 同写报名表两样，都可以喺自己部机试。pytest 负责帮小林报名同对数。
 
-**台上**　跟住用三个图标认人。
+**台上**　下一页用三个图标认人。
 
 ## 现场 11/45　原第 11 页　喺本机做测试，边个负责啲乜？
 
 **04:52–05:22**
 
-开定 Docker，pytest 会自己开好需要嘅服务。佢帮小林报名，转头又做验票员。其余三样嘢唔使背名。Floci 放名单，OpenResty 用 Lua 拖慢一次回复，coverage.py 记低边几行程序有行过。先试一次正常报名。
+开定 Docker，pytest 会自己开好需要嘅服务。Floci 畀报名程序用平时嘅 AWS 接口，问本机模型同写名单。OpenResty 用 Lua 拖慢一次回复，coverage.py 记低边几行代码行过。先试一次正常报名。
 
-**台上**　指住三个图标讲动作，唔好逐字读。
+**台上**　逐个图标讲动作。留意净系测试嘅名单会改。
 
 **对照**　tests/openresty/booking_fault.lua · pyproject.toml · tool.coverage.run
 
@@ -138,59 +138,59 @@ AI 帮我写少咗好多行 code，但系小林入唔入到场，仲系我要验
 
 **对照**　tests/test_booking.py · endpoint / table / persisted_state
 
-## 现场 15/45　原第 15 页　点样令助手只重试一次？
+## 现场 15/45　原第 15 页　助手点样喺本机问 AI、写名单？
 
 **07:21–07:59**　页内按 1 下
 
-假如次次问网上模型，今次佢可能再交，下次佢可能问清楚先。我想次次重现同一个问题，就用 Python 写咗个 ScriptedModel。佢睇住报名工具答咩，再拣下一步。有回执，就交返原号。第一次等唔到，就再交一次。两次都等唔到，要停。
+上面呢条路，助手问下一步点做。Floci 提供一个叫 Bedrock 嘅模型接口，再转畀我部机上面嘅 Qwen。Qwen 话请叫报名工具。咁名单有冇多到人？未。助手叫个工具交表，行下面嗰条路，去到 DynamoDB，先至真系扣位。
 
-**台上**　按一下。Floci 模拟资料库，剧本决定助手下一步。点将本机剧本交畀 Agent？
+**台上**　问台下多咗人未。按一下先出下面嗰条路。Floci 接两种请求，Qwen 喺本机做推理。
 
-**对照**　agent_testing_demo/scripted_model.py · ScriptedModel.stream · tests/test_scripted_model.py · test_model_stops_when_the_outcome_is_unknown_after_retry
+**对照**　agent_testing_demo/__main__.py · BedrockModel 和 DynamoDB 共用 endpoint · tests/test_booking.py · inference / endpoint · Floci 2.3.0 · https://github.com/floci-io/floci/blob/2.3.0/docs/services/bedrock-runtime.md · Qwen 图标 © 2023 LobeHub · https://github.com/lobehub/lobe-icons/blob/master/packages/static-svg/icons/qwen-color.svg · MIT，见 presentation/NOTICE.md
 
-## 现场 16/45　原第 16 页　喺本机，点样将剧本交畀 Agent？
+## 现场 16/45　原第 16 页　Floci 点样将问题交畀 Qwen？
 
 **07:59–08:37**　页内按 2 下
 
-Strands 畀我哋拣个模型。平时连网上模型嘅位置，我哋传入自己写嘅 ScriptedModel。下面个 reserve 就系报名工具。剧本话下一步交表，Strands 先会真系执行 reserve，写入本机 Floci。报名入口用嘅系本机剧本，唔使下载模型。
+Bedrock 系应用惯用嘅模型接口。我哋将地址指去 Floci，问嘅系 Qwen3 1.7B。Qwen 系模型，llama.cpp 系喺本机执行佢嘅程序。两个容器由 pytest 开好，唔使手动开模型服务。模型档第一次下载一次就够。
 
-**台上**　第一下指 model，第二下指 tools。模型拣做乜，工具负责做。下一步暂时单独试个剧本。
+**台上**　按一下指住模型名，第二下睇 Floci 地址。模型档约 1.83 GB。呢度节录咗参数，实际用嘅系 Bedrock Converse。
 
-**对照**　agent_testing_demo/__main__.py · main() 将 ScriptedModel() 传入 book() · agent_testing_demo/booking.py · book() 内用 Agent(model=model, tools=[reserve], callback_handler=None)(prompt) · Strands 自定义模型接口 · https://strandsagents.com/latest/documentation/docs/user-guide/concepts/model-providers/custom_model_provider/
+**对照**　agent_testing_demo/__main__.py · main，参数节录。MODEL_ID = "qwen3-1.7b" · tests/test_booking.py · 本机模型服务和 Floci proxy · Qwen3 1.7B · https://huggingface.co/Qwen/Qwen3-1.7B-GGUF · llama.cpp · https://github.com/ggml-org/llama.cpp
 
-## 现场 17/45　原第 17 页　Demo 2　两次都冇回音，会唔会试第三次？
+## 现场 17/45　原第 17 页　Demo 2　Qwen 叫人交表，算唔算报咗名？
 
 **08:37–09:22**　页内按 1 下
 
-今次单独试剧本，唔使开 Docker，亦唔使连网上模型。pytest 先畀一份确认，见到模型要求叫 reserve。假扮工具答「未知」，模型再要求一次。用第二次嘅调用号再答「未知」，剧本报错停低。条测试要见到佢停先算过。咁而家有几个人报到名？其实仲未写过表，未答到。
+现场会经 Floci 问两句。第一句，我确认报名，帮我留一个位。Qwen 畀咗一个 toolUse，即系请助手执行 reserve 呢个报名工具。第二句，我净系问吓，唔报名。佢今次用文字答。测试冇执行工具。大家估，小林个名喺唔喺张表度？
 
-**台上**　跑 model。问会唔会有第三次。按一下揭晓答案。测试传入模拟嘅工具结果，呢度冇执行 reserve。
+**台上**　跑 model。终端机用返投影片两句粤语输入。睇完两句答复，问仲有几个位，再按一下。pytest 直接查表。
 
 现场按 Enter　`uv run --locked demo.py model`　[睇预演输出](demo-output.md#model)
 
-**对照**　tests/test_scripted_model.py · test_model_stops_when_the_outcome_is_unknown_after_retry · test helper · requested_call / tool_reply · 两次工具结果由测试提供
+**对照**　tests/test_booking.py · test_model_requests_tool_without_writing · Bedrock Runtime Converse · 只提供工具说明，未执行工具。测试核对回复类型及名单。
 
-## 备查　原第 18 页　如果模型净系讲句「帮你报咗」呢？
+## 备查　原第 18 页　如果 Floci 冇接到模型呢？
 
 **答问时选用**　页内按 1 下
 
-试吓换一个净系识讲「已经报好」嘅模型。程式冇收到工具畀嘅编号，就唔会发回执。测试再去查，名单系空嘅，十个位一个都冇扣。呢个系直接试 Python 介面嘅小测试，因为我要喺度换模型。
+今次特登开返一个默认配置嘅 Floci，唔接 Qwen。问佢帮小林报名，佢照样有回复，但冇畀工具指示。报名程式收唔到工具回执，就唔可以话成功。pytest 另外查过，名单系空嘅。
 
-**台上**　执行 uv run --locked demo.py words。先问有冇成功，再按一下揭晓。
+**台上**　跑 uv run --locked demo.py words。呢个系独立对照，唔会喺 Qwen 出错时自动转做 stub。
 
 有追问先跑　`uv run --locked demo.py words`　[睇预演输出](demo-output.md#words)
 
-**对照**　tests/test_booking.py · test_text_only_reply_cannot_complete_booking（Python 接口）
+**对照**　tests/test_booking.py · test_text_only_reply_cannot_complete_booking · 通过报名命令执行 · Floci 2.3.0 默认 stub · https://github.com/floci-io/floci/blob/2.3.0/docs/services/bedrock-runtime.md
 
-## 备查　原第 19 页　次次跑测试，都要自己开 Floci？
+## 备查　原第 19 页　边个帮我开齐本机服务？
 
 **答问时选用**　页内按 2 下
 
-pytest 有样嘢叫 fixture，帮手开场同执场。呢度就系自动开 Floci。留意上面个 session，成轮测试共用同一个服务。下面嗰行就系头先见到嘅 Floci，等健康检查过咗，测试先会继续。
+pytest 嘅 fixture 帮我准备好环境。inference 会用 llama.cpp 载入本机嘅 Qwen，Floci 转发问题畀佢。成轮测试用完两个服务一齐关返，下次唔使再下载模型。
 
-**台上**　按一下讲共用服务，再按一下讲 Docker 喺本机开 Floci。下一页分开讲各自一张表。
+**台上**　按两下。先睇模型，再睇 Floci。准备好之后唔使手动开服务或设环境变量。
 
-**对照**　tests/test_booking.py · endpoint · 节选
+**对照**　tests/test_booking.py · endpoint / inference，省略设置并调整换行 · tests/local_model.py · 下载固定版本并核对 SHA-256
 
 ## 备查　原第 20 页　上次扣咗个位，会唔会影响下一次？
 
@@ -206,9 +206,9 @@ pytest 有样嘢叫 fixture，帮手开场同执场。呢度就系自动开 Floc
 
 **09:22–10:08**　页内按 3 下
 
-头先证明剧本识得停。小林有冇位，就要开返成个报名程序。呢几行系第一段 demo 嗰条测试。第一，照用户平时嗰条指令报名。第二，自己去张表度查。第三，assert 即系对到先过。仲有九个位，名单得回执嗰个编号。多一笔、少一笔、编号唔啱，都过唔到。
+我试过交个回执号畀 Qwen 抄，佢将中间几个字抄错咗。依家工具攞到个号，程序就直接畀返小林。咁点验呢？第一，帮小林交表。第二，pytest 自己查名单。第三，assert 即系对到先过。剩九个位，成张名单得回执嗰个号。多一笔、少一笔、抄错一粒字都唔过。
 
-**台上**　按三下。报名、查表、对数。点样畀整条路真系遇到一次超时？
+**台上**　按三下。呢次抄错号系早期独立试模型嗰阵见到嘅。后面讲覆盖率会另外改错一行，分开两次实验。
 
 **对照**　tests/test_booking.py · test_one_confirmation_takes_one_seat
 
@@ -226,9 +226,9 @@ pytest 有样嘢叫 fixture，帮手开场同执场。呢度就系自动开 Floc
 
 **10:23–11:02**　页内按 1 下
 
-平时工具直接去 Floci。今次 pytest 将报名工具嘅地址指去 OpenResty，由佢代交。见到 Floci 话已经写好，代理就拖住个回复。下面条绿线完全唔经佢，pytest 仲可以照样查名单。
+平时个报名程序直接连 Floci。今次成条路经 OpenResty，模型请求照样过，只有第一次报名写入嘅回复会被拖住。下面条绿线完全唔经佢，pytest 仲可以照样查名单。
 
-**台上**　先跟住上面两支箭嘴。按一下出绿线。代理拖住嘅系回复，申请已经交咗。
+**台上**　先跟上面嘅写入路线。按一下出绿线。代理拖住嘅系回复，申请已经交咗。
 
 **对照**　tests/test_booking.py · fault_proxy / book / persisted_state · tests/openresty/nginx.conf · OpenResty 用 Nginx 同 LuaJIT 运行 Lua 规则 · https://openresty.org/en/
 
@@ -236,9 +236,9 @@ pytest 有样嘢叫 fixture，帮手开场同执场。呢度就系自动开 Floc
 
 **11:02–11:23**　页内按 2 下
 
-小林只确认咗一次。工具交表，名单已经有小林，十个位变成九个。代理收到写入成功嘅回应，等多四秒先报超时。工具等咗两秒就答结果未知。仲记唔记得头先个剧本？就系佢叫助手再交一次。
+小林确认咗一次，名单已经有佢。代理等多四秒，工具等咗两秒就话结果未知。程式准再问一次，今次 Qwen 要求再交。真系再扣一个位就出事。
 
-**台上**　第一下见到工具等唔到回复，第二下先见到助手再交。SDK 自己唔会再试。第二次调用由剧本要求。
+**台上**　第一下睇超时，第二下睇重试。SDK 只试一次，第二次工具调用由 Qwen 要求。
 
 **对照**　agent_testing_demo/__main__.py · read_timeout=2 / total_max_attempts=1 · tests/openresty/booking_fault.lua · ngx.sleep(4)
 
@@ -410,25 +410,25 @@ OpenResty 用 Nginx 接收请求，仲可以行我哋写嘅 Lua。我哋喺配�
 
 **对照**　pyproject.toml · tool.coverage.run · agent_testing_demo/booking.py · os._exit
 
-## 现场 35/45　原第 41 页　20 个测试都过晒，仲漏咗啲乜？
+## 现场 35/45　原第 41 页　13 个测试都过晒，仲漏咗啲乜？
 
 **18:38–19:10**　页内按 2 下
 
-呢份系预先抽起重开测试跑嘅报告。其余二十个全部过晒。第九十七行仲系红色，就系写完即刻停嗰句。冇写嗰条测试，pytest 自己又点会报错呢？
+呢份系预先抽起重开测试跑嘅报告。其余十三个全部过晒。第一百二十一行仲系红色，就系写完即刻停嗰句。冇写嗰条测试，pytest 自己又点会报错呢？
 
-**台上**　用预演 gap 截图，唔使切去终端。按两下圈第 97 行同原因。
+**台上**　用预演 gap 截图，唔使切去终端。按两下圈第 121 行同原因。
 
 预演先跑好，台上睇截图　`uv run --locked demo.py gap`　[睇预演输出](demo-output.md#gap)
 
-**对照**　本机实测 · htmlcov/gap/ · booking.py 第 97 行 · 测试有意减少 1 个，应用不变
+**对照**　本机实测 · htmlcov/gap/ · booking.py 第 121 行 · 测试有意减少 1 个，应用不变
 
-## 现场 36/45　原第 42 页　Demo 6　加返个测试，第 97 行仲红唔红？
+## 现场 36/45　原第 42 页　Demo 6　加返个测试，第 121 行仲红唔红？
 
 **19:10–20:18**　页内按 2 下
 
-加返重开嗰条，一齐跑晒二十一个。睇返同一份文件同一行，红色冇咗。右边嘅 1 ctx，代表有一个测试名。按落去就见到，正正系头先个重开测试。唔使背英文，记住你可以由一行代码揾到一条测试。
+加返重开嗰条，一齐跑晒十四个。睇返同一份文件同一行，红色冇咗。右边嘅 1 ctx，代表有一个测试名。按落去就见到，正正系头先个重开测试。唔使背英文，记住你可以由一行代码揾到一条测试。
 
-**台上**　跑 report。开 htmlcov/report/index.html，拣 booking.py，第 97 行按 1 ctx。返投影片按两下。
+**台上**　跑 report。开 htmlcov/report/index.html，拣 booking.py，第 121 行按 1 ctx。返投影片按两下。
 
 现场按 Enter　`uv run --locked demo.py report`　[睇预演输出](demo-output.md#report)
 
@@ -438,9 +438,9 @@ OpenResty 用 Nginx 接收请求，仲可以行我哋写嘅 Lua。我哋喺配�
 
 **20:18–20:38**　页内按 1 下
 
-呢个一百巴仙，计我哋报名程序同剧本模型。一百二十条语句，二十四个分支结果，全部行过。唔包 Lua、第三方库同云端服务。咁小林一定入到场未？
+呢个一百巴仙，净系计报名程序嘅 Python 代码。九十六条语句，十二个分支结果。Qwen、Floci、OpenResty 嘅 Lua 同第三方套件全部另外计。咁就担保小林有张啱嘅飞未？
 
-**台上**　按一下，净系睇 Total。10 个经命令，11 个直接试 Python 接口。
+**台上**　按一下，指住 Total。十二个经报名指令，另外两个验模型接口同载入程序。
 
 **对照**　本机实测 · htmlcov/report/index.html · agent_testing_demo/
 
@@ -460,7 +460,7 @@ OpenResty 用 Nginx 接收请求，仲可以行我哋写嘅 Lua。我哋喺配�
 
 见到 F 未？由头数，有三个。佢哋都要用返旧嗰个号码。依家再拉落最尾睇，覆盖率依然系一百巴仙。行到某一行，同埋嗰行交出嚟嘅答案啱唔啱，系两个要分开验嘅事。
 
-**台上**　执行 uv run --locked demo.py wrong。先睇 3 failed, 18 passed，再睇 TOTAL。退出码 1 系预期。按一下揭晓。
+**台上**　执行 uv run --locked demo.py wrong。先睇 3 failed, 11 passed，再睇 TOTAL。退出码 1 系预期。按一下揭晓。
 
 有追问先跑　`uv run --locked demo.py wrong`　[睇预演输出](demo-output.md#wrong)
 
@@ -470,7 +470,7 @@ OpenResty 用 Nginx 接收请求，仲可以行我哋写嘅 Lua。我哋喺配�
 
 **21:00–21:47**　页内按 1 下
 
-两份程序都行过晒，覆盖率一模一样。但系派错号嗰份，二十一个测试入面有三个唔过。写完等唔到、重复交表、重开程序，三次都要攞返旧回执。覆盖率帮我揾漏咗边条路，张飞入唔入到场，就要拎去对名单先知。
+两份程序都行过晒，覆盖率一模一样。但系派错号嗰份，十四个测试入面有三个唔过。写完等唔到、重复交表、重开程序，三次都要攞返旧回执。覆盖率帮我揾漏咗边条路，张飞入唔入到场，就要拎去对名单先知。
 
 **台上**　按一下圈三个失败。用预演记录。有人想重做可以跑 wrong。
 
@@ -522,7 +522,7 @@ OpenResty 用 Nginx 接收请求，仲可以行我哋写嘅 Lua。我哋喺配�
 
 **22:25–23:20**　页内按 2 下
 
-我将 reserve 改做 reserve_seat，连调用嗰行一齐改。报名入口冇变，回执格式冇变。你估要改几多行测试？零行，原本二十一个照过。因为我哋验嘅系小林报唔报到名，唔使知道里面个方法叫咩。
+我将 reserve 改做 reserve_seat，连调用嗰行一齐改。报名入口冇变，回执格式冇变。你估要改几多行测试？零行，原本十四个照过。因为我哋验嘅系小林报唔报到名，唔使知道里面个方法叫咩。
 
 **台上**　跑 refactor。先按一下指出改名，等台下答，再按一下揭晓。
 
@@ -534,11 +534,11 @@ OpenResty 用 Nginx 接收请求，仲可以行我哋写嘅 Lua。我哋喺配�
 
 **23:20–23:37**
 
-今日个剧本系我写嘅，真模型会拣咩要另外试。正式权限挡唔挡到冇权嘅人、改完会唔会慢咗贵咗，亦要分开验。
+我哋今日用本机嘅 Qwen。上线用另一只模型，换个讲法，佢可能做咗第二个决定。权限、速度同成本都要分开验。
 
-**台上**　提醒只喺本机试咗指定行为。唔用 Agent 又点？
+**台上**　本机过晒唔等于上云一定过。唔用 Agent 又用唔用得？
 
-**对照**　本页为部署前建议。演示没有调用真实模型或云端 AWS。
+**对照**　演示在本机运行 Qwen3 1.7B，不调用云端 AWS。
 
 ## 现场 44/45　原第 53 页　换咗做攞优惠券，你会点验收？
 
@@ -552,7 +552,7 @@ OpenResty 用 Nginx 接收请求，仲可以行我哋写嘅 Lua。我哋喺配�
 
 **答问时选用**
 
-GitHub 摆住示范程式。git clone 下载一次，以后用 git pull 更新。Docker 负责开本机服务，uv 准备 Python 同套件。有仓库权限之后，唔使自己装模型或者申请 AWS key。如果你时间唔多，就跑 bug 同 fix 两条，对返八个位同九个位嘅分别。未有仓库权限，拎编辑第 53 页三步试自己个项目一样得。
+GitHub 摆住示范程式。git clone 下载一次，以后用 git pull 更新。Docker 负责开本机服务，uv 准备 Python 同套件。有仓库权限之后，第一次跑会下载约 1.83 GB 模型档，唔使自己开模型服务或者申请 AWS key。如果你时间唔多，就跑 bug 同 fix 两条，对返八个位同九个位嘅分别。未有仓库权限，拎编辑第 53 页三步试自己个项目一样得。
 
 **台上**　仓库仍然私有，唔好话观众现时已经可以下载。已有副本使用 git pull --ff-only。
 

@@ -13,36 +13,38 @@
 `uv run --locked demo.py book`
 
 ```text
-报名回执  67c5cb62-4b05-4b04-9f44-5f41f0aeb7a1
-独立查表  67c5cb62-4b05-4b04-9f44-5f41f0aeb7a1
-报名 1 笔  |  空位 10 → 9  |  编号一致
-1 passed, 20 deselected in 2.57s
+报名回执  d29c26aa-7cbd-4a8a-85fe-4684c97d6b4c
+独立查表  d29c26aa-7cbd-4a8a-85fe-4684c97d6b4c
+工具执行 1 次  |  名单 1 笔  |  剩 9 个位  |  编号一致
+1 passed, 13 deselected in 6.84s
 ```
 
 ## model
 
-**第 17 页**　Demo 2　两次都冇回音，会唔会试第三次？
+**第 17 页**　Demo 2　Qwen 叫人交表，算唔算报咗名？
 
 `uv run --locked demo.py model`
 
-pytest 扮报名工具，两次都答「结果未知」。今次净系验剧本会唔会停，实际执行工具 0 次，写入 0 笔。
+pytest 经 Floci 嘅 Bedrock 接口问本机 Qwen。收到 1 个工具请求，今次唔执行。再直接查表，名单仍然系空嘅。
 
 ```text
-收到确认单  →  要求调用 reserve
-第一次结果未知  →  再要求调用一次 reserve
-第二次结果未知  →  停低报错，冇第三次调用
-1 passed in 0.24s
+「我确认报名，帮我留一个位。」
+确认报名  |  qwen3-1.7b → toolUse  reserve
+「我净系问吓，唔报名。」
+只系查询  |  qwen3-1.7b → 文字答复，冇叫工具
+净系问模型  |  工具执行 0 次  |  名单 0 笔  |  剩 10 个位
+1 passed, 13 deselected in 7.02s
 ```
 
 ## words
 
-**第 18 页**　如果模型净系讲句「帮你报咗」呢？
+**第 18 页**　如果 Floci 冇接到模型呢？
 
 `uv run --locked demo.py words`
 
 ```text
-模型只说已确认  |  应用拒绝发回执  |  报名 0 笔  |  空位 10
-1 passed, 20 deselected in 1.98s
+Floci 默认回复  |  冇执行工具  |  冇发回执  |  报名 0 笔  |  空位 10
+1 passed, 13 deselected in 2.60s
 ```
 
 ## bug
@@ -57,14 +59,14 @@ pytest 扮报名工具，两次都答「结果未知」。今次净系验剧本�
 - store.reserve(confirmation_id)
 + store.reserve(call_id)
 $ python -m pytest -q -s --tb=short -k 'test_retry_reserves_one_seat[timeout-after-commit]'
-首次写入  6642d1b6-1dcc-4f44-b13a-dc17b863f50d  |  回执被延迟
-重试回执  2a7549ed-1f22-4448-84f6-75c613b2a1d7
-确认 1 次  |  工具执行 2 次  |  报名 2 笔  |  空位 10 → 8
+首次写入  725850ae-ccdb-4ca6-b461-cb079f62ccda  |  回执被延迟
+重试回执  c79b8314-3f6a-4eca-a85e-4fc5401658e6
+确认 1 次  |  工具执行 2 次  |  名单 2 笔  |  剩 8 个位
     assert remaining == 9, "一次确认只能占一个名额"
 E   AssertionError: 一次确认只能占一个名额
 E   assert 8 == 9
 FAILED tests/test_booking.py::test_retry_reserves_one_seat[timeout-after-commit]
-1 failed, 20 deselected in 4.95s
+1 failed, 13 deselected in 9.48s
 ```
 
 ## fix
@@ -74,10 +76,10 @@ FAILED tests/test_booking.py::test_retry_reserves_one_seat[timeout-after-commit]
 `uv run --locked demo.py fix`
 
 ```text
-首次写入  dac30483-5537-4ec9-94a1-dc6a34a1a501  |  回执被延迟
-重试回执  dac30483-5537-4ec9-94a1-dc6a34a1a501
-确认 1 次  |  工具执行 2 次  |  报名 1 笔  |  空位 10 → 9
-1 passed, 20 deselected in 4.86s
+首次写入  b8beab89-4bcc-430d-90c6-6fcf8921c0cf  |  回执被延迟
+重试回执  b8beab89-4bcc-430d-90c6-6fcf8921c0cf
+确认 1 次  |  工具执行 2 次  |  名单 1 笔  |  剩 9 个位
+1 passed, 13 deselected in 9.60s
 ```
 
 ## timeouts
@@ -88,13 +90,13 @@ FAILED tests/test_booking.py::test_retry_reserves_one_seat[timeout-after-commit]
 
 ```text
 首次请求被拦住，尚未写入
-重试回执  aa5bacee-d304-46f6-9dea-b953a237107a
-确认 1 次  |  工具执行 2 次  |  报名 1 笔  |  空位 10 → 9
+重试回执  7a53a845-b0de-464c-adf1-b64e22466465
+确认 1 次  |  工具执行 2 次  |  名单 1 笔  |  剩 9 个位
 
-首次写入  1f5e924b-9824-48b0-af25-0ad99e25e5db  |  回执被延迟
-重试回执  1f5e924b-9824-48b0-af25-0ad99e25e5db
-确认 1 次  |  工具执行 2 次  |  报名 1 笔  |  空位 10 → 9
-2 passed, 19 deselected in 7.74s
+首次写入  9b23954e-3c9b-40f8-8590-6d0acdc32589  |  回执被延迟
+重试回执  9b23954e-3c9b-40f8-8590-6d0acdc32589
+确认 1 次  |  工具执行 2 次  |  名单 1 笔  |  剩 9 个位
+2 passed, 12 deselected in 13.73s
 ```
 
 ## restart
@@ -104,43 +106,43 @@ FAILED tests/test_booking.py::test_retry_reserves_one_seat[timeout-after-commit]
 `uv run --locked demo.py restart`
 
 ```text
-程序中断  |  没收到回执  |  查表  8d51f2e0-a66b-4825-b0f3-6ee9432de1e3
-重新启动  |  收到原编号  |  回执  8d51f2e0-a66b-4825-b0f3-6ee9432de1e3
+程序中断  |  没收到回执  |  查表  2e201cce-f3dc-4cc7-b5b9-f465f08c69e6
+重新启动  |  收到原编号  |  回执  2e201cce-f3dc-4cc7-b5b9-f465f08c69e6
 重启前后  |  报名 1 笔    |  空位 9
-1 passed, 20 deselected in 2.97s
-booking.py 第 97 行  ←  test_fresh_process_recovers_booking_after_commit
+1 passed, 13 deselected in 7.14s
+booking.py 第 121 行  ←  test_fresh_process_recovers_booking_after_commit
 ```
 
 ## gap
 
-**第 41 页**　20 个测试都过晒，仲漏咗啲乜？
+**第 41 页**　13 个测试都过晒，仲漏咗啲乜？
 
 `uv run --locked demo.py gap`
 
 ```text
-20 passed, 1 deselected in 13.84s
-Name                                   Stmts   Miss Branch BrPart  Cover   Missing
-agent_testing_demo/booking.py             47      1      8      1    96%   97
-TOTAL                                    120      1     24      1    99%
-未跑到  booking.py 第 97 行  写入后立即退出
+13 passed, 1 deselected in 36.89s
+Name                             Stmts   Miss Branch BrPart  Cover   Missing
+agent_testing_demo/booking.py       66      1     10      1    97%   121
+TOTAL                               96      1     12      1    98%
+未跑到  booking.py 第 121 行  写入后立即退出
 ```
 
 ## report
 
-**第 42 页**　Demo 6　加返个测试，第 97 行仲红唔红？
+**第 42 页**　Demo 6　加返个测试，第 121 行仲红唔红？
 
 `uv run --locked demo.py report`
 
 ```text
 $ python -m coverage erase
 $ python -m coverage run -m pytest -q
-21 passed in 14.77s
+14 passed in 32.15s
 $ python -m coverage combine -q
 $ python -m coverage report -m --fail-under=100
-Name                                   Stmts   Miss Branch BrPart  Cover   Missing
-agent_testing_demo/booking.py             47      0      8      0   100%
-TOTAL                                    120      0     24      0   100%
-booking.py 第 97 行  ←  test_fresh_process_recovers_booking_after_commit
+Name                             Stmts   Miss Branch BrPart  Cover   Missing
+agent_testing_demo/booking.py       66      0     10      0   100%
+TOTAL                               96      0     12      0   100%
+booking.py 第 121 行  ←  test_fresh_process_recovers_booking_after_commit
 ```
 
 ## wrong
@@ -158,12 +160,12 @@ $ python -m coverage run -m pytest -q --tb=no
 FAILED tests/test_booking.py::test_retry_reserves_one_seat[timeout-after-commit]
 FAILED tests/test_booking.py::test_two_processes_submit_the_same_confirmation
 FAILED tests/test_booking.py::test_fresh_process_recovers_booking_after_commit
-3 failed, 18 passed in 14.66s
+3 failed, 11 passed in 30.75s
 $ python -m coverage combine -q
 $ python -m coverage report -m
-Name                                   Stmts   Miss Branch BrPart  Cover   Missing
-agent_testing_demo/booking.py             47      0      8      0   100%
-TOTAL                                    120      0     24      0   100%
+Name                             Stmts   Miss Branch BrPart  Cover   Missing
+agent_testing_demo/booking.py       66      0     10      0   100%
+TOTAL                               96      0     12      0   100%
 ```
 
 ## race
@@ -176,7 +178,7 @@ TOTAL                                    120      0     24      0   100%
 最后 1 个名额  |  2 人申请  |  1 人成功  |  1 人被拒  |  空位 0
 
 同一次确认  |  2 个进程  |  同一个编号  |  报名 1 笔  |  空位 9
-2 passed, 19 deselected in 3.20s
+2 passed, 12 deselected in 9.14s
 ```
 
 ## refactor
@@ -190,5 +192,5 @@ TOTAL                                    120      0     24      0   100%
 + def reserve_seat(self,
 - store.reserve(confirmation_id)
 + store.reserve_seat(confirmation_id)
-21 passed in 14.62s
+14 passed in 33.11s
 ```
