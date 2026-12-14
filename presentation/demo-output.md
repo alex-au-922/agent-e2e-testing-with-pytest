@@ -4,6 +4,8 @@
 
 2026 年 12 月 14 日预演留底。呢度系实跑记录，唔系现场画面。每次回执编号都会变，同一轮入面对就得。每段保留核对结果要睇嘅原始输出，删咗机器路径、进度条同部分重复信息。
 
+以下用 PowerPoint 编辑画面嘅原页码。现场跑 `book`、`bug`、`fix`、`restart`、`report`、`refactor` 六段。其余结果预先留低，方便对照同答问。
+
 [12 book](#book) · [16 words](#words) · [25 bug](#bug) · [29 fix](#fix) · [30 timeouts](#timeouts) · [34 restart](#restart) · [39 gap](#gap) · [40 report](#report) · [43 wrong](#wrong) · [46 race](#race) · [49 refactor](#refactor)
 
 ## book
@@ -111,7 +113,7 @@ TOTAL                                    120      1     24      1    99%
 
 ## report
 
-**第 40 页**　加返个测试，第 97 行仲红唔红？
+**第 40 页**　Demo 5　加返个测试，第 97 行仲红唔红？
 
 `uv run --locked demo.py report`
 
@@ -164,7 +166,7 @@ TOTAL                                    120      0     24      0   100%
 
 ## refactor
 
-**第 49 页**　改咗入面个方法名，测试要改几行？
+**第 49 页**　Demo 6　入面改咗名，测试要改几行？
 
 `uv run --locked demo.py refactor`
 

@@ -1,4 +1,4 @@
-"""Run the actual demos in slide order. Enter advances, a scene name jumps."""
+"""Run six live demos in order, or use --all for all eleven experiments."""
 
 import argparse
 import subprocess
@@ -18,6 +18,7 @@ SCENES = {
     "race": (46, "两个人争最后一个位，边个报到名？"),
     "refactor": (49, "改咗个方法名，原本嘅测试仲用唔用得？"),
 }
+LIVE: tuple[str, ...] = ("book", "bug", "fix", "restart", "report", "refactor")
 ROOT = Path(__file__).resolve().parent
 
 
@@ -53,14 +54,22 @@ def play(scene: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--start", choices=SCENES, default="book")
+    parser.add_argument(
+        "--all", action="store_true", help="Include the five optional scenes."
+    )
     args = parser.parse_args()
     names = list(SCENES)
-    index = names.index(args.start)
-    print("拣一段试吓  " + "  ".join(names))
-    while index < len(names):
-        next_name = names[index]
+    order = names if args.all else list(LIVE)
+    print("完整演示" if args.all else "广州现场", " · ".join(order))
+    next_name: str | None = args.start
+    while next_name is not None:
         page, question = SCENES[next_name]
-        print(f"\n下一段  {page} 页  {next_name}  {question}")
+        part = (
+            f"{order.index(next_name) + 1}/{len(order)}"
+            if next_name in order
+            else "备查"
+        )
+        print(f"\n下一段  {part}  {next_name}  {question}  （原第 {page} 页）")
         try:
             selection = input("按 Enter 跑呢段，打名跳去另一段，q 退出  > ").strip()
         except EOFError:
@@ -72,7 +81,8 @@ def main() -> None:
             continue
         scene = selection or next_name
         play(scene)
-        index = names.index(scene) + 1
+        remaining = names[names.index(scene) + 1 :]
+        next_name = next((name for name in remaining if name in order), None)
 
 
 if __name__ == "__main__":

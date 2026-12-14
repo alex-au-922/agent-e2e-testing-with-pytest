@@ -21,7 +21,7 @@ uv run --locked demo.py book
 
 第一次要上网下载 Python 依赖同容器镜像。测试会自动开 Floci、建表、放入 10 个空位，做完就清理。唔使 AWS 账号、模型密钥、环境变量开关，亦唔使另外装模型。请用本机 Docker，只向本地服务运行演示。
 
-跟住 PowerPoint 试，可以开 `uv run --locked stage.py`。按 Enter 跑下一段，输入 `bug`、`report` 等名称就可以直接跳过去，`q` 离开。每段都实际启动测试。
+由头放映会见到 32 页，编辑画面另外有 21 页畀问答用。跟住台上试，开 `uv run --locked stage.py`，按 Enter 顺住跑 `book`、`bug`、`fix`、`restart`、`report`、`refactor`。输入名称可以跳去指定一段，`q` 离开。想试齐 11 段就用 `uv run --locked stage.py --all`。
 
 ### 第一次开唔到
 
@@ -69,7 +69,7 @@ def test_one_confirmation_takes_one_seat(table: BookingTable) -> None:
 
 ## 跟投影片逐段重跑
 
-`uv run --locked demo.py` 后面加下面嘅名称。每条都可以独立跑。只有 `bug` 同 `wrong` 预期会报错。`bug`、`wrong` 同 `refactor` 只改临时副本，测试代码原样复制，跑完会清理。
+下表用 PowerPoint 编辑画面嘅原页码。`uv run --locked demo.py` 后面加下面嘅名称。每条都可以独立跑。只有 `bug` 同 `wrong` 预期会报错。`bug`、`wrong` 同 `refactor` 只改临时副本，测试代码原样复制，跑完会清理。
 
 | 页 | 指令 | 现场睇边度 |
 | --- | --- | --- |
