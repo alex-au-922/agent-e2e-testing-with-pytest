@@ -6,20 +6,20 @@ import sys
 from pathlib import Path
 
 SCENES = {
-    "book": (12, "帮小林报一个位。两边嘅编号系咪一样？"),
-    "model": (17, "Qwen 叫人交表，张名单就一定有小林？"),
-    "words": (18, "Floci 净系回一句固定嘅文字，会唔会出回执？"),
-    "bug": (27, "助手又交咗一次表，应该仲有几个位？"),
-    "fix": (31, "改好咗，再跑头先嗰个测试"),
-    "timeouts": (32, "交表前后各试一次超时，结果会唔会唔同？"),
-    "restart": (36, "重开之后，仲攞唔攞得返张回执？"),
-    "gap": (41, "抽起重启测试，边一行冇行过？"),
-    "report": (42, "加返个测试，写完就退出嗰行仲红唔红？"),
-    "wrong": (45, "特登派错回执，覆盖率会唔会跌？"),
-    "race": (48, "两个人争最后一个位，边个报到名？"),
-    "refactor": (51, "改咗个方法名，原本嘅测试仲用唔用得？"),
+    "book": (11, "由报名入口试一次。回执同名单嘅编号对唔对得上？"),
+    "words": (15, "Floci 净系回固定文字，个助手会唔会派飞？"),
+    "model": (17, "Qwen 要求交表，张名单就一定有小林？"),
+    "gap": (24, "抽起重开程式嗰条测试，第 121 行仲有冇人试过？"),
+    "restart": (25, "写完就停，重开攞唔攞得返原本张飞？边条测试行过呢度？"),
+    "timeouts": (30, "写入之前同之后超时，重试要做嘅嘢有咩分别？"),
+    "bug": (31, "名单已经写好，再交一次，点解净返 8 个位？"),
+    "fix": (34, "用返同一个确认号。试两次，最后扣咗几个位？"),
+    "report": (35, "14 个测试跑完，100% 计紧边啲代码？"),
+    "wrong": (38, "特登派错回执。边个会捉到，pytest 定 coverage.py？"),
+    "race": (46, "两个人争最后一位，同一个人交两次表，有咩分别？"),
+    "refactor": (48, "改咗里面个方法名，原本 14 个测试要改几多？"),
 }
-LIVE: tuple[str, ...] = ("book", "model", "bug", "fix", "restart", "report", "refactor")
+LIVE: tuple[str, ...] = ("book", "model", "restart", "bug", "fix", "wrong", "race")
 ROOT = Path(__file__).resolve().parent
 
 
@@ -70,7 +70,7 @@ def main() -> None:
             if next_name in order
             else "备查"
         )
-        print(f"\n下一段  {part}  {next_name}  {question}  （原第 {page} 页）")
+        print(f"\n下一段  {part}  {next_name}  {question}  （第 {page} 页）")
         try:
             selection = input("按 Enter 跑呢段，打名跳去另一段，q 退出  > ").strip()
         except EOFError:

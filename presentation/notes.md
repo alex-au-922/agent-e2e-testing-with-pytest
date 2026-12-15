@@ -1,567 +1,507 @@
 # 用 AI 写代码，还是要测端到端
 
-[台上提示](../PRESENTER.md) · [实跑输出](demo-output.md) · [PowerPoint](agent-e2e-guangzhou.pptx)
+[PowerPoint](agent-e2e-guangzhou.pptx) · [台上提示](../PRESENTER.md) · [本机预演](demo-output.md)
 
-正常放映 45 页，预计讲解同示范用 25 分钟，另外留 5 分钟问答。时间由封面开始计。每页嘅按键次数只计分步显示，翻页要再按一下。标咗「备查」嘅 10 页会自动跳过。
+48 页全部放映。讲解连示范预 25 分钟，另留 5 分钟答问。时间由封面开始计，系编排预算。页内按键只计分步显示，翻页要再按一下。每段现场示范喺终端按一次 Enter，唔计入投影片嘅按键。
 
-## 现场 01/45　原第 1 页　用 AI 写代码，还是要测端到端
+## 第 01 页　用 AI 写代码，还是要测端到端
 
-**00:00–00:24**
+**00:00–00:18**　直接讲，唔使按键　揾出 AI 改完代码之后，边个结果一定唔可以变。
 
-大家好，我系 Alex。你报今日呢个活动，按咗一次确认。等到超时，助手又帮你交咗一次。最后话成功，点知去到门口，名单上有两个你。咁算唔算做啱咗？
+大家好，我系 Alex。假如 AI 帮你重写咗报名程式，画面照样话成功，但你只确认咗一次，名单上面就有两个你。呢个版本，你敢唔敢交畀主办方用？
 
-**台上**　停两秒。畀台下先讲佢会去边度查。
+**台上**　等两秒，畀大家代入做门口验飞嗰个人。
 
-## 现场 02/45　原第 2 页　上次落单，今次报名
+**对照**　AWS Community Day 广州 · Alex Au · Hong Kong Python User Group
 
-**00:24–00:42**
+## 第 02 页　上次落单，今次报名
 
-我喺香港搞 Python User Group。上次我同 Sky 睇取消订单之后，啲货有冇补返。今日就数下报名之后，仲有几多个位。
+**00:18–00:38**　直接讲，唔使按键　将香港站验库存嘅方法用喺报名。
 
-**台上**　上一场验库存，今次验空位。
+我喺香港搞 Python User Group。上次同 Sky 讲买嘢，落单扣两件货，取消就要加返。今次我将个应用换成报名助手。就算你冇写过代码，识得对张飞同数位，已经可以同我一齐验收。
 
-**对照**　AWS Community Day HK · Testing Python Workflows with Floci · 第 7 页
+**台上**　指住右边两条问题。今次主角系写测试嗰个人，Agent 系例子。
 
----
-
-## 现场 03/45　原第 3 页　AI 帮我写咗啲 code，点解仲要做端到端测试？
-
-**00:42–00:59**
-
-AI 帮我写少咗好多行 code，但系小林入唔入到场，仲系我要验。由佢按确认，一路验到门口张名单，就系端到端。
-
-**台上**　先讲头同尾，等台下知道验到边度先停。
-
-## 现场 04/45　原第 4 页　小林净系报自己，仲有几多个位？
-
-**00:59–01:44**　页内按 2 下
-
-大家试吓做门口验票嗰个。小林填好一张报名表，按一次确认。报到名，主办单位会畀返张有编号嘅入场飞，呢张就系回执。助手帮佢交表，张名单多咗一笔。咁，仲有几多位？九个。依家再望小林张回执。上面个编号，喺门口张名单都要揾得返。如果唔同，佢揸住张飞都入唔到场。
-
-**台上**　先指左至右，停一停等人答九。按一下出九，再按一下指出两个编号要对得上。
-
-## 现场 05/45　原第 5 页　等极都冇回音，究竟报咗名未？
-
-**01:44–02:27**　页内按 1 下
-
-我问多条。转紧圈圈，系咪代表冇报到？第一种可能，张表未去到，梗系仲有十个位。第二种，职员已经写咗小林个名，系张回执返唔到去。即系话，就算手上冇飞，都可能已经扣咗个位。如果助手再交一次表，边一种有机会扣多咗？
-
-**台上**　先讲上面，再按一下显示下面。等观众指出第二行。
-
-## 现场 06/45　原第 6 页　两边都话「报名成功」，边个有问题？
-
-**02:27–03:05**　页内按 1 下
-
-如果我净系睇最后嗰句，两边都系成功。我哋拉开张名单睇，甲净系有一行，仲有九个。乙就有两个小林，得返八个位。试谂吓，如果今日你系第十个想报名嘅人，嗰一个位有几重要。
-
-**台上**　按一下圈出多扣的一位。呢个系实验对照，两版各自由十个位开始。
-
-**对照**　demo.py bug / fix · 两次独立运行，屏幕文案为情景示意
-
-## 现场 07/45　原第 7 页　头先对数嗰几步，点写成一个测试？
-
-**03:05–03:41**　页内按 1 下
-
-假如听日 AI 帮你改程式，你可以留低一条咁嘅测试。先准备一个会出事嘅情况，譬如故意拖慢张回执。跟住，由用户真系用嗰个入口做一次。最后自己去名单对数。呢三步你带返去，用喺其他系统都得。
-
-**台上**　由左至右，按一下先揭晓最后要对嘅三样嘢。
-
-**对照**　tests/test_booking.py · test_retry_reserves_one_seat
-
-## 现场 08/45　原第 8 页　改个函数名，连测试都要改？
-
-**03:41–04:21**　页内按 1 下
-
-假设我用左边个替身，英文叫 mock，记住入面叫过一次 reserve。听日 AI 改咗个名，左边嗰行就要跟住改。右边净系问，报完一位，系咪仲有九个？就算助手叫过两次工具，最后啱数都可以过。咁行过晒每行 code，又够唔够？
-
-**台上**　按一下。数调用次数可以帮手查问题，交货就要对返结果。
-
-**对照**　左边是示意，右边见 tests/test_booking.py
-
-## 现场 09/45　原第 9 页　每一行 code 都行过，系咪就放心？
-
-**04:21–04:37**　页内按 1 下
-
-假如有份报告话，代码行过晒，一百巴仙。派错咗张飞，佢知唔知？记住你而家个答案，一阵我畀两份报告大家拣。
-
-**台上**　按一下出错飞。想亲手试坏一次，先要有张唔怕整乱嘅名单。
+**对照**　Testing Python Workflows with Floci，香港站第 7 页
 
 ---
 
-## 现场 10/45　原第 10 页　点样用 pytest 同 Floci，喺自己部机反复试报名？
+## 第 03 页　本机端到端测试点样悭钱、悭时间？100% 覆盖率又有咩用？
 
-**04:37–04:52**
+**00:38–00:52**　直接讲，唔使按键　知道点解值得喺本机试完整条路。
 
-想试坏个程序，又唔想郁正式名单。今次连问 AI 同写报名表两样，都可以喺自己部机试。pytest 负责帮小林报名同对数。
+用 AI 写少咗代码，大家最想快啲知今次改动有冇影响用户。如果每次都要先部署上云，会唔会连自己都嫌麻烦？
 
-**台上**　下一页用三个图标认人。
+**台上**　先讲点解值得做，再问一百分量度紧乜。
 
-## 现场 11/45　原第 11 页　喺本机做测试，边个负责啲乜？
+## 第 04 页　点解值得喺本机测到尾？
 
-**04:52–05:22**
+**00:52–01:30**　页内按 2 下　用用户平时嘅入口验收同一个结果，改完可以即刻再试。
 
-开定 Docker，pytest 会自己开好需要嘅服务。Floci 畀报名程序用平时嘅 AWS 接口，问本机模型同写名单。OpenResty 用 Lua 拖慢一次回复，coverage.py 记低边几行代码行过。先试一次正常报名。
+我叫 AI 改咗入面个函数名。假如测试一路盯住旧名，个名一改就要修测试，仲未知对用户有冇影响。由报名入口去到入场名单就唔同。只要入口同规矩冇变，我可以用返同一条测试。喺本机预备好服务，每次唔使部署，亦唔使逐次畀钱叫云端模型。
 
-**台上**　逐个图标讲动作。留意净系测试嘅名单会改。
+**台上**　先讲改名，按一下显示本机带嚟嘅好处。再按一下出重跑结果。
 
-**对照**　tests/openresty/booking_fault.lua · pyproject.toml · tool.coverage.run
+**对照**　demo.py · refactor，实测改咗方法定义同调用位置。只验证今次改名。 · tests/test_booking.py · book、persisted_state · presentation/demo-output.md · refactor
 
-## 现场 12/45　原第 12 页　帮小林报一个位
+## 第 05 页　代码覆盖率要几高先够？
 
-**05:22–06:12**　页内按 2 下
+**01:30–02:02**　页内按 2 下　分清行过代码同做啱件事。
 
-第一行系程式畀小林嘅回执，第二行系测试自己查返嚟嘅编号。你唔使读成串英文字母，睇头尾就得。部机会逐个字对，仲会数埋得唔得一行，剩返九个位先过。咁张名单喺边？
+九成、九成九都听落好多。但你肯放弃边一行？如果漏咗嗰行啱啱系写完名单就停机呢？我哋今次定一百分，讲紧报名程式嘅 Python 语句同分支。就算派飞嗰行真系执行过，个号码啱唔啱，都仲要拎出来对。
 
-**台上**　切去终端行 uv run --locked demo.py book。返投影片按一下显示预演嗰两行，第二下出结果。每次编号随机生成，只比较同一次示范。
+**台上**　问大家边一行可以唔试。按一下出 100%，再按一下出蓝色问题。
 
-现场按 Enter　`uv run --locked demo.py book`　[睇预演输出](demo-output.md#book)
-
-**对照**　demo.py · book · tests/test_booking.py · test_one_confirmation_takes_one_seat
-
-## 现场 13/45　原第 13 页　头先嗰条指令，点样将小林写入名单？
-
-**06:12–06:49**　页内按 1 下
-
-头先嗰两行编号点嚟？上面呢条路，模型话畀 Strands 知下一步，Strands 叫报名工具，工具用 boto3 将申请写落 DynamoDB。DynamoDB 就系存名单同空位嗰个资料库。下面条绿线，pytest 自己去睇同一张表，唔使靠个助手口述。
-
-**台上**　先睇写入，再按一下出查询。故事入面叫小林，表入面用确认号认份申请。
-
-**对照**　agent_testing_demo/__main__.py · agent_testing_demo/booking.py · book · tests/test_booking.py · persisted_state
-
-## 现场 14/45　原第 14 页　点解要喺自己部机开张报名表？
-
-**06:49–07:21**
-
-我想特登试到出错，唔使每次上 AWS。pytest 用 Docker 开 Floci，佢喺本机接 DynamoDB 请求。每条测试一张新表，开头十个位，完咗就删。报名程序中途关咗，测试照样查到。张表有喇，个模型又点搞？
-
-**台上**　上面写入，下面独立查。有人问点开容器，先拎出编辑第 19、20 页。
-
-**对照**　tests/test_booking.py · endpoint / table / persisted_state
-
-## 现场 15/45　原第 15 页　助手点样喺本机问 AI、写名单？
-
-**07:21–07:59**　页内按 1 下
-
-上面呢条路，助手问下一步点做。Floci 提供一个叫 Bedrock 嘅模型接口，再转畀我部机上面嘅 Qwen。Qwen 话请叫报名工具。咁名单有冇多到人？未。助手叫个工具交表，行下面嗰条路，去到 DynamoDB，先至真系扣位。
-
-**台上**　问台下多咗人未。按一下先出下面嗰条路。Floci 接两种请求，Qwen 喺本机做推理。
-
-**对照**　agent_testing_demo/__main__.py · BedrockModel 和 DynamoDB 共用 endpoint · tests/test_booking.py · inference / endpoint · Floci 2.3.0 · https://github.com/floci-io/floci/blob/2.3.0/docs/services/bedrock-runtime.md · Qwen 图标 © 2023 LobeHub · https://github.com/lobehub/lobe-icons/blob/master/packages/static-svg/icons/qwen-color.svg · MIT，见 presentation/NOTICE.md
-
-## 现场 16/45　原第 16 页　Floci 点样将问题交畀 Qwen？
-
-**07:59–08:37**　页内按 2 下
-
-Bedrock 系应用惯用嘅模型接口。我哋将地址指去 Floci，问嘅系 Qwen3 1.7B。Qwen 系模型，llama.cpp 系喺本机执行佢嘅程序。两个容器由 pytest 开好，唔使手动开模型服务。模型档第一次下载一次就够。
-
-**台上**　按一下指住模型名，第二下睇 Floci 地址。模型档约 1.83 GB。呢度节录咗参数，实际用嘅系 Bedrock Converse。
-
-**对照**　agent_testing_demo/__main__.py · main，参数节录。MODEL_ID = "qwen3-1.7b" · tests/test_booking.py · 本机模型服务和 Floci proxy · Qwen3 1.7B · https://huggingface.co/Qwen/Qwen3-1.7B-GGUF · llama.cpp · https://github.com/ggml-org/llama.cpp
-
-## 现场 17/45　原第 17 页　Demo 2　Qwen 叫人交表，算唔算报咗名？
-
-**08:37–09:22**　页内按 1 下
-
-现场会经 Floci 问两句。第一句，我确认报名，帮我留一个位。Qwen 畀咗一个 toolUse，即系请助手执行 reserve 呢个报名工具。第二句，我净系问吓，唔报名。佢今次用文字答。测试冇执行工具。大家估，小林个名喺唔喺张表度？
-
-**台上**　跑 model。终端机用返投影片两句粤语输入。睇完两句答复，问仲有几个位，再按一下。pytest 直接查表。
-
-现场按 Enter　`uv run --locked demo.py model`　[睇预演输出](demo-output.md#model)
-
-**对照**　tests/test_booking.py · test_model_requests_tool_without_writing · Bedrock Runtime Converse · 只提供工具说明，未执行工具。测试核对回复类型及名单。
-
-## 备查　原第 18 页　如果 Floci 冇接到模型呢？
-
-**答问时选用**　页内按 1 下
-
-今次特登开返一个默认配置嘅 Floci，唔接 Qwen。问佢帮小林报名，佢照样有回复，但冇畀工具指示。报名程式收唔到工具回执，就唔可以话成功。pytest 另外查过，名单系空嘅。
-
-**台上**　跑 uv run --locked demo.py words。呢个系独立对照，唔会喺 Qwen 出错时自动转做 stub。
-
-有追问先跑　`uv run --locked demo.py words`　[睇预演输出](demo-output.md#words)
-
-**对照**　tests/test_booking.py · test_text_only_reply_cannot_complete_booking · 通过报名命令执行 · Floci 2.3.0 默认 stub · https://github.com/floci-io/floci/blob/2.3.0/docs/services/bedrock-runtime.md
-
-## 备查　原第 19 页　边个帮我开齐本机服务？
-
-**答问时选用**　页内按 2 下
-
-pytest 嘅 fixture 帮我准备好环境。inference 会用 llama.cpp 载入本机嘅 Qwen，Floci 转发问题畀佢。成轮测试用完两个服务一齐关返，下次唔使再下载模型。
-
-**台上**　按两下。先睇模型，再睇 Floci。准备好之后唔使手动开服务或设环境变量。
-
-**对照**　tests/test_booking.py · endpoint / inference，省略设置并调整换行 · tests/local_model.py · 下载固定版本并核对 SHA-256
-
-## 备查　原第 20 页　上次扣咗个位，会唔会影响下一次？
-
-**答问时选用**　页内按 2 下
-
-环境唔使每次人手起。成轮测试共用一个 Floci 服务，每条测试各有一张新表。你可以将 yield 睇成换人嗰一刻，上半截做准备，中间交个场畀测试，下面执场。就算头先个错版失败，都唔会扣咗下一轮嗰十个位。
-
-**台上**　依次按两下，先指交表，再指删表。程式有节录，开场同收尾都系原始码。
-
-**对照**　tests/test_booking.py · table · 省略类型及建表步骤
-
-## 现场 18/45　原第 21 页　识得叫工具，点知真系扣咗一个位？
-
-**09:22–10:08**　页内按 3 下
-
-我试过交个回执号畀 Qwen 抄，佢将中间几个字抄错咗。依家工具攞到个号，程序就直接畀返小林。咁点验呢？第一，帮小林交表。第二，pytest 自己查名单。第三，assert 即系对到先过。剩九个位，成张名单得回执嗰个号。多一笔、少一笔、抄错一粒字都唔过。
-
-**台上**　按三下。呢次抄错号系早期独立试模型嗰阵见到嘅。后面讲覆盖率会另外改错一行，分开两次实验。
-
-**对照**　tests/test_booking.py · test_one_confirmation_takes_one_seat
+**对照**　pyproject.toml · tool.coverage.run · demo.py · report、wrong
 
 ---
 
-## 现场 19/45　原第 22 页　点用 OpenResty 重现「报一位，扣两位」？
+## 第 06 页　小林确认报名一次，系统应该做啲乜？
 
-**10:08–10:23**
+**02:02–02:12**　直接讲，唔使按键　未睇架构，先讲得出点先算做啱。
 
-次次等网络坏先试就太迟喇。加个中间人 OpenResty 做代理。Lua 系一门编程语言，我哋用佢写几行规则，规定几时拖住回执。
+唔使识 Python。假设门口由你验飞，活动有十个位，小林净系报自己。报完应该见到乜？
 
-**台上**　先讲代理负责转交，Lua 写规则。
+**台上**　等台下讲九个，先揭下一页。
 
-## 现场 20/45　原第 23 页　报名经 OpenResty，查表就唔经
+## 第 07 页　同一份报名表交咗两次，应该扣几个位？
 
-**10:23–11:02**　页内按 1 下
+**02:12–02:52**　页内按 2 下　先定正常同重试两次都用得嘅验收条件。
 
-平时个报名程序直接连 Floci。今次成条路经 OpenResty，模型请求照样过，只有第一次报名写入嘅回复会被拖住。下面条绿线完全唔经佢，pytest 仲可以照样查名单。
+上面系平时嘅做法。第一次交表，名单多一笔，空位由十变九。小林张飞上面嗰个号码，就系回执号。下面嗰次有少少麻烦，张表其实交咗，但回执迟咗。助手将同一份申请再交一次。应该仲有几个位？同埋小林应该收到边张飞？
 
-**台上**　先跟上面嘅写入路线。按一下出绿线。代理拖住嘅系回复，申请已经交咗。
+**台上**　先指上面。按一下出下面条路，畀人估。再按一下揭答案。
 
-**对照**　tests/test_booking.py · fault_proxy / book / persisted_state · tests/openresty/nginx.conf · OpenResty 用 Nginx 同 LuaJIT 运行 Lua 规则 · https://openresty.org/en/
+**对照**　tests/test_booking.py · test_one_confirmation_takes_one_seat、test_retry_reserves_one_seat
 
-## 现场 21/45　原第 24 页　回执未到，小林报咗名未？
+## 第 08 页　Strands Agent 收到报名，边个负责扣位？
 
-**11:02–11:23**　页内按 2 下
+**02:52–03:37**　页内按 3 下　认得模型、执行工具嘅助手同储存报名嘅地方。
 
-小林确认咗一次，名单已经有佢。代理等多四秒，工具等咗两秒就话结果未知。程式准再问一次，今次 Qwen 要求再交。真系再扣一个位就出事。
+小林按确认，系统先畀呢份申请一个确认号。中间个机械人系 Strands Agent，即系帮小林做事嘅助手。佢问模型，模型可以要求用报名工具。Strands 叫 Python 工具执行，工具先至会落笔。DynamoDB 就系门口张名单同余位放埋一齐嘅地方。最后，程式将工具攞到嘅号码直接畀返小林。
 
-**台上**　第一下睇超时，第二下睇重试。SDK 只试一次，第二次工具调用由 Qwen 要求。
+**台上**　第一下出模型嘅要求，名单仲未变。再按一下追到工具写入。最后对回执同名单。
 
-**对照**　agent_testing_demo/__main__.py · read_timeout=2 / total_max_attempts=1 · tests/openresty/booking_fault.lua · ngx.sleep(4)
-
-## 现场 22/45　原第 25 页　OpenResty 点知要行边段 Lua？
-
-**11:23–11:48**　页内按 2 下
-
-OpenResty 用 Nginx 接收请求，仲可以行我哋写嘅 Lua。我哋喺配置写低，收到请求就行 booking_fault 呢段 Lua。第一次遇到报名写入，记住已经截过。第二次见到个标记，直接交畀代理照常转发。
-
-**台上**　按一下，由配置揾到 Lua 文件。再按一下，指出只拦第一次写入。唔使读成行英文。
-
-**对照**　tests/openresty/nginx.conf · access_by_lua_block 载入 booking_fault.lua · tests/openresty/booking_fault.lua · 节选。每个超时用例独立代理。 · OpenResty · https://openresty.org/en/
-
-## 现场 23/45　原第 26 页　名单写好咗，边个特登等 4 秒？
-
-**11:48–12:20**　页内按 2 下
-
-上面个框将申请转交畀 Floci。Floci 答咗写好，先至轮到下面个框。呢四秒系我哋自己写入 Lua 嘅，想模拟回执迟到。工具只等两秒，所以先报超时。四秒同两秒都系示范设定。换你自己个系统，只要将代理拖慢到超过工具肯等嘅时间就试到。咁如果助手再交一次，张名单会点？
-
-**台上**　先按一下指转交，再按一下指延迟。今次只睇写入后超时。四秒后代理回 504，工具两秒时已经读超时。
-
-**对照**　tests/openresty/booking_fault.lua · 写入后超时分支节选，省略读取请求、日志及最后返回 504 嘅代码 · tests/openresty/nginx.conf · /floci-write 转交 Floci · agent_testing_demo/__main__.py · read_timeout=2
-
-## 现场 24/45　原第 27 页　等唔到回执，助手又交咗一次表
-
-**12:20–13:18**　页内按 1 下
-
-我依家跑一个故意改坏咗嘅副本。小林净系确认一次，十个位应该剩几多？望住首次写入同重试回执，两行编号唔同。再睇张表，得返八个。pytest 报错，话实际八个，应该九个。一个人点解会变成两单？
-
-**台上**　跑 bug。确认有 assert 8 == 9，网络报错唔算。按一下出结果。
-
-现场按 Enter　`uv run --locked demo.py bug`　[睇预演输出](demo-output.md#bug)
-
-**对照**　demo.py · bug
-
-## 现场 25/45　原第 28 页　同一份申请交两次，边个编号会变？
-
-**13:18–14:04**　页内按 1 下
-
-如果我打两次电话报名，系两通电话，但系同一份申请。第一行系每次叫工具嘅编号，两次一定唔同。第二行系张飞，报到名先有。最后呢个系小林按确认嗰阵已经有嘅号，同一份表交几多次都系佢。要认返同一单，拣边个？
-
-**台上**　等人答，按一下圈确认号。同一个人另报一次会有另一份确认。
-
-**对照**　agent_testing_demo/booking.py · call_id / booking_id / confirmation_id
-
-## 现场 26/45　原第 29 页　改边一行，先至认得系同一单？
-
-**14:04–14:43**　页内按 2 下
-
-上面拎每次调用个号做依据。助手叫两次，资料库见到两个号，自然当成两单。下面改用小林份确认单个号，第二次就认得。工程上叫幂等键。不过得个号就一定够咩？
-
-**台上**　按两下，只对住括号入面变咗嗰个字。
-
-**对照**　agent_testing_demo/booking.py · reserve · demo.py · variant("bug")
-
-## 现场 27/45　原第 30 页　同一份申请交两次，点先唔会扣多咗？
-
-**14:43–15:04**
-
-资料库要将加名同扣位一齐做。第一次有位就一齐写。第二次同一个确认号，唔再加名，唔再扣位，查返原本张飞。新申请但系满座，就冇飞。
-
-**台上**　净系指中间行嘅绿色字。用返头先同一个测试验。
-
-**对照**　agent_testing_demo/booking.py · BookingStore.reserve · transact_write_items
-
-## 现场 28/45　原第 31 页　改好咗，再跑头先嗰个测试
-
-**15:04–15:58**　页内按 1 下
-
-而家换返修正版。超时位置同测试都冇改，助手照样叫咗两次工具。头先系两个唔同嘅回执号，今次两行对得返。张名单得一笔，净返九个位。
-
-**台上**　跑 fix。按一下。只比较同一轮两个回执号，调用号每次都会变。
-
-现场按 Enter　`uv run --locked demo.py fix`　[睇预演输出](demo-output.md#fix)
-
-**对照**　demo.py · fix
-
-## 备查　原第 32 页　换个位置超时，验收嗰几行要唔要改？
-
-**答问时选用**　页内按 2 下
-
-我唔使为两种超时写两套流程。pytest 将上面两个情况，逐个交畀嗰个代理。下面嗰两行原封不动。就算第一次完全冇送到，最后都只可以有一单。如果第一笔已经写咗，仲会对返嗰个编号。
-
-**台上**　按两下先后指出输入同结果。可直接执行下面指令，等两个 case 都过。
-
-有追问先跑　`uv run --locked demo.py timeouts`　[睇预演输出](demo-output.md#timeouts)
-
-**对照**　tests/test_booking.py · test_retry_reserves_one_seat · 节选，略去类型、提示语及中间步骤
+**对照**　agent_testing_demo/__main__.py · main · agent_testing_demo/booking.py · book、reserve、BookingStore.reserve
 
 ---
 
-## 现场 29/45　原第 33 页　写完名单，个程式突然停咗。重开仲揾唔揾得返张回执？
+## 第 09 页　点样喺本机测试呢个 Agent，连埋佢用嘅 AWS 服务一齐试？
 
-**15:58–16:12**
+**03:37–03:49**　直接讲，唔使按键　知道本机代替边两个 AWS 接口。
 
-头先个助手仲喺度。假如刚写好就成个程序停咗，连张飞都未派，重开认唔认得同一单？
+如果我只叫一个假工具答成功，点知报名名单真系加咗一笔？我想保留报名程式、Agent 同工具，连埋读写名单一齐跑。
 
-**台上**　指住 Floci 张表仲喺度。
+**台上**　下一页揾返头先嗰两个 AWS 接口。
 
-## 现场 30/45　原第 34 页　张飞未派就停咗，攞咩嚟对？
+## 第 10 页　Floci 喺本机提供两个 AWS 接口
 
-**16:12–16:33**　页内按 2 下
+**03:49–04:27**　页内按 1 下　分清 Floci 模拟嘅两个接口。Qwen 负责推理，工具负责写入。
 
-第一次冇收到飞，点对？pytest 先去张表抄低原本个编号，再开一个新程序。新程序净系收到同一份确认，睇唔到测试抄低嗰个答案。
+Floci 系喺自己部机扮演 AWS 服务嘅程式。上面经 Bedrock 将问题交畀本机 Qwen。下面系 Python 工具用 DynamoDB 接口登记同扣位。留意绿色嗰条线，pytest 负责做测试，佢唔问助手做成点，自己直接读表。
 
-**台上**　两下。查表先，重开后。
+**台上**　顺住两行读，按一下出 pytest 嗰条独立查表线。
 
-**对照**　tests/test_booking.py · test_fresh_process_recovers_booking_after_commit
+**对照**　agent_testing_demo/__main__.py · BedrockModel、DynamoDB client · tests/test_booking.py · endpoint、persisted_state · [github.com](https://github.com/floci-io/floci/blob/2.3.0/docs/services/bedrock-runtime.md) · [huggingface.co](https://huggingface.co/Qwen/Qwen3-1.7B-GGUF) · Qwen 图标 © 2023 LobeHub，MIT 许可见 presentation/NOTICE.md
 
-## 备查　原第 35 页　重开之后，点知攞返嘅系原本嗰张？
+## 第 11 页　一条黑箱测试点写？
 
-**答问时选用**　页内按 3 下
+**04:27–05:25**　页内按 3 下　由真正入口做一次，再独立核对可观察嘅结果。
 
-呢三段分开读就得。第一段，stdout 即系程式喺画面印出嚟嘅嘢，呢度一个字都冇。第二段，喺张表度抄低唯一嗰个编号。第三段，再跑同一条报名命令，睇返嚟嗰个号码一唔一样。净系见到得一笔都未够，假如个程式偷偷换咗个编号，一样系错。
+我哋对住第七页啲步骤睇。book 会开平时嗰个报名程式，攞到回执。第二行由测试自己读表。最后先数位，再对成张名单。右边个列表得一个编号，所以同时验到只得一笔，同埋编号要啱。今次先跑一次正常报名。
 
-**台上**　三次点击，依次指出冇输出、先查表、再对号。啲空行就系三个动作嘅停顿。
+**台上**　右边系头先嘅报名步骤。每按一下，对住左边讲一行。切去终端，对同一轮嘅两个编号，再数余位。
 
-**对照**　tests/test_booking.py · test_fresh_process_recovers_booking_after_commit · 节选
+现场第 1 段，按 Enter　`uv run --locked demo.py book`　[睇输出](demo-output.md#book)
 
-## 现场 31/45　原第 36 页　关咗个程式，再攞返张回执
-
-**16:33–17:21**　页内按 1 下
-
-望住第一行，程序停咗，呢个号系测试查返嚟。第二行先系重开后张飞。两行对得上，名单得一笔，仲有九个位。咁如果我根本漏咗成条重开测试，点知？
-
-**台上**　跑 restart。返到投影片按一下。
-
-现场按 Enter　`uv run --locked demo.py restart`　[睇预演输出](demo-output.md#restart)
-
-**对照**　demo.py · restart
+**对照**　tests/test_booking.py · test_one_confirmation_takes_one_seat、book、persisted_state · presentation/demo-output.md · book
 
 ---
 
-## 现场 32/45　原第 37 页　点用 coverage.py 睇吓有边条路仲未试过？
+## 第 12 页　Floci、OpenResty 同 coverage.py 喺本机测试各自做啲乜？
 
-**17:21–17:36**
+**05:25–05:38**　直接讲，唔使按键　由要解决嘅问题拣工具。
 
-特登抽起头先重开嗰条。coverage.py 记低行过边几行，今次试吓揾唔揾得返漏咗嗰一行。
+有咗第一条验收测试，跟住要搞掂三件事。点样本机跑？点样每次都试到超时？仲有，点知测试有冇行到嗰行代码？
 
-**台上**　由有没有报到名，转去有没有试过程序停低。
+**台上**　三个名读一次就够。下一页由左至右讲。
 
-## 现场 33/45　原第 38 页　pytest 开咗两个程式，两边都要记
+## 第 13 页　要试啲乜？边件工具帮到手？
 
-**17:36–17:58**　页内按 1 下
+**05:38–06:19**　页内按 2 下　由测试需要揾到对应工具，再讲得出睇咩结果。
 
-一条测试开咗两个报名程序。一个写完即刻停，一个攞返旧回执。每个都要自己记，最后先合埋出一份报告。净系睇 pytest 自己做过乜，睇唔到入面两条路。
+想用原本嘅 AWS 接口，就叫 Floci 喺本机接。想睇报名成功但收唔到回音，就喺中间加 OpenResty，用 Lua 拖住个回复。想知边条测试行过嗰行，coverage.py 记低行号同测试名。三行都由 pytest 安排。
 
-**台上**　按一下出合并。下一页睇点包住原本条指令。
+**台上**　先读第一行。每按一下多一行，讲埋嗰行最右边见到咩。
 
-**对照**　tests/test_booking.py · book · pyproject.toml · tool.coverage.run
+**对照**　tests/test_booking.py · endpoint、fault_proxy、book · tests/openresty/booking_fault.lua · demo.py · report
 
-## 现场 34/45　原第 39 页　pytest 点帮报名指令加埋 coverage？
+## 第 14 页　pytest 点样开齐本机服务？
 
-**17:58–18:38**　页内按 3 下
+**06:19–06:57**　页内按 3 下　知道第一次下载乜、边啲共用、边啲每次重新开。
 
-每次开报名程序，pytest 会自动加呢几样。先用 coverage run 开始记，再带埋测试名，最后先系原本嗰条报名指令。重开前后各有一份记录，合埋可以倒查边个测试行过呢行。
+fixture 系 pytest 帮我哋做准备同收尾嘅地方。第一次下载咗个大约 1.83 GB 嘅模型档，之后可以用缓存。上面先开 Qwen 模型服务，再开 Floci 转发请求。同一轮可以共用服务，但每条测试开新表，所以头先扣咗嘅一个位唔会带落下一条。
 
-**台上**　按三下。记低行过边度、带测试名、跑原本指令。有人问即刻退出点储，先睇编辑第 40 页。
+**台上**　按一下指住开模型，第二下指住开 Floci，第三下指出交畀测试用嘅地址。唔使读类型。
 
-**对照**　tests/test_booking.py · table / book · subprocess.run 参数表节选
+**对照**　tests/test_booking.py · endpoint、table、inference，节录正常测试路径。yield 表达式省略，传出主机地址同映射端口。 · tests/local_model.py · 模型缓存同 SHA-256 · [docs.pytest.org](https://docs.pytest.org/en/stable/how-to/fixtures.html)
 
-## 备查　原第 40 页　个程式即刻停，仲赶唔赶得切储低？
+## 第 15 页　点样经 Floci 问本机模型？
 
-**答问时选用**　页内按 2 下
+**06:57–07:34**　页内按 2 下　分清模型服务同 Floci 嘅分工。
 
-平时程式完咗会有时间执场，今次我哋用 os._exit 模拟突然停机，平时执场嗰步都跳埋。第一个设定令两次执行各有一个档，第二个设定叫 coverage.py 喺呢种退出之前先存档。真系拔电或者强制杀死就唔可以咁保证。
+Floci 2.3.0 模拟 Bedrock 嘅对话接口。有代理模式先会转发畀 llama.cpp，喺本机跑 Qwen3 1.7B。程序只见到一个地址。你睇个模型名，同埋发去边。最下面嗰条系我特登用默认配置跑嘅对照，有文字回复，但程式冇派飞。
 
-**台上**　按两下讲两个设定。唔使观众记退出码，系本例自己拣嘅。
+**台上**　第一下指住模型名。第二下指住地址。最底嘅指令系对照实验，留畀问答。
 
-**对照**　pyproject.toml · tool.coverage.run · agent_testing_demo/booking.py · os._exit
+预演或答问用　`uv run --locked demo.py words`　[睇输出](demo-output.md#words)
 
-## 现场 35/45　原第 41 页　13 个测试都过晒，仲漏咗啲乜？
+**对照**　agent_testing_demo/__main__.py · MODEL_ID、BedrockModel，参数节录 · tests/test_booking.py · endpoint、test_text_only_reply_cannot_complete_booking · [github.com](https://github.com/floci-io/floci/blob/2.3.0/docs/services/bedrock-runtime.md) · [huggingface.co](https://huggingface.co/Qwen/Qwen3-1.7B-GGUF) · [github.com](https://github.com/ggml-org/llama.cpp)
 
-**18:38–19:10**　页内按 2 下
+## 第 16 页　Strands 点样叫报名工具做嘢？
 
-呢份系预先抽起重开测试跑嘅报告。其余十三个全部过晒。第一百二十一行仲系红色，就系写完即刻停嗰句。冇写嗰条测试，pytest 自己又点会报错呢？
+**07:34–08:13**　页内按 2 下　知道要求用工具同真系执行工具有咩分别。
 
-**台上**　用预演 gap 截图，唔使切去终端。按两下圈第 121 行同原因。
+我将用得嘅工具交畀 Strands，今次只得 reserve，即系留一个位。模型可以提出用佢，Strands 负责执行。reserve 攞住已经确认嘅申请去写名单。张飞嘅编号由工具直接交返畀程式，唔叫模型抄多次。做故障测试嘅时候，工具嘅请求会先经过 OpenResty。
 
-预演先跑好，台上睇截图　`uv run --locked demo.py gap`　[睇预演输出](demo-output.md#gap)
+**台上**　第一下框出唯一嘅工具。第二下指住真正写入位置。
 
-**对照**　本机实测 · htmlcov/gap/ · booking.py 第 121 行 · 测试有意减少 1 个，应用不变
+**对照**　agent_testing_demo/booking.py · book、内部工具 reserve 同 BookingStore.reserve（两个位置嘅节录） · [github.com](https://github.com/strands-agents/sdk-python)
 
-## 现场 36/45　原第 42 页　Demo 6　加返个测试，第 121 行仲红唔红？
+## 第 17 页　净系问 Qwen，佢识唔识分几时要交表？
 
-**19:10–20:18**　页内按 2 下
+**08:13–09:03**　页内按 1 下　亲眼分清工具请求同实际写入。
 
-加返重开嗰条，一齐跑晒十四个。睇返同一份文件同一行，红色冇咗。右边嘅 1 ctx，代表有一个测试名。按落去就见到，正正系头先个重开测试。唔使背英文，记住你可以由一行代码揾到一条测试。
+我经 Floci 直接问本机 Qwen 两句。第一句「我确认报名，帮我留一个位。」佢要求用 reserve。第二句「我净系问吓，唔报名。」佢净系回文字。今次冇交畀 Strands 执行，所以两次都冇落笔。第十一页由报名入口跑，就真系多一笔。
 
-**台上**　跑 report。开 htmlcov/report/index.html，拣 booking.py，第 121 行按 1 ctx。返投影片按两下。
+**台上**　切去终端。指住 toolUse 同最尾嘅 0 笔，返嚟按一下。换问法可能会有唔同选择。
 
-现场按 Enter　`uv run --locked demo.py report`　[睇预演输出](demo-output.md#report)
+现场第 2 段，按 Enter　`uv run --locked demo.py model`　[睇输出](demo-output.md#model)
 
-**对照**　本机实测 · htmlcov/report/ · booking.py · test_fresh_process_recovers_booking_after_commit
+**对照**　tests/test_booking.py · test_model_requests_tool_without_writing · presentation/demo-output.md · model、book
 
-## 现场 37/45　原第 43 页　呢个 100% 究竟计咗啲乜？
+## 第 18 页　净系追踪 pytest，会漏咗啲乜？
 
-**20:18–20:38**　页内按 1 下
+**09:03–09:42**　页内按 2 下　分清执行测试嘅程式同被测嘅程式。
 
-呢个一百巴仙，净系计报名程序嘅 Python 代码。九十六条语句，十二个分支结果。Qwen、Floci、OpenResty 嘅 Lua 同第三方套件全部另外计。咁就担保小林有张啱嘅飞未？
+上次我哋睇 AWS Lambda，今次就睇自己部机上面嘅 Python。想知张表写完但未派飞就停机会点，我哋特登停咗第一个报名程式，测试仲喺度。佢先自己查表，再开一个新程式，交返同一份确认。净系量度 pytest，量唔到另外两个程式行过边几行。
 
-**台上**　按一下，指住 Total。十二个经报名指令，另外两个验模型接口同载入程序。
+**台上**　第一下出写完就停，第二下出查表同重开。留意开两次嘅系报名程式。
 
-**对照**　本机实测 · htmlcov/report/index.html · agent_testing_demo/
+**对照**　tests/test_booking.py · test_fresh_process_recovers_booking_after_commit · tests/test_booking.py · book 使用 subprocess.run · pyproject.toml · tool.coverage.run
 
-## 现场 38/45　原第 44 页　派错个编号，覆盖率会唔会跌？
+## 第 19 页　pytest 点样量度每次报名？
 
-**20:38–21:00**　页内按 2 下
+**09:42–10:18**　页内按 2 下　认得 pytest 点样喺报名命令外面加量度。
 
-仲记唔记得开头嗰张错飞？旧记录冇郁，九个位又啱。我净系将交畀小林嗰个号，改成一个名单上面根本冇嘅新号。估吓覆盖率跌唔跌？
+上次要喺 Lambda 容器入面开 coverage。今次 pytest 自己开报名程式，所以我哋喺 book 呢度加一次就得。蓝框下面嗰截系本来嘅报名程式，上面加嘅一截就负责记录。两次报名都会经过呢度。中间嗰个 context 一阵讲。
 
-**台上**　按两下。指住原号同新号，先唔好揭晓。
+**台上**　第一次指出报名入口，第二次指出加咗 coverage run。记住外面个 pytest 同里面个报名程式分开跑。
 
-**对照**　demo.py · variant("wrong") · agent_testing_demo/booking.py · 已有记录的分支
+**对照**　tests/test_booking.py · book，节录命令参数并调整换行 · [coverage.readthedocs.io](https://coverage.readthedocs.io/en/latest/commands/cmd_run.html)
 
-## 备查　原第 45 页　派错回执，再跑同一批测试
+## 第 20 页　两次启动，点样出一份报告？
 
-**答问时选用**　页内按 1 下
+**10:18–10:52**　页内按 1 下　知道点解要分开写，再合并 coverage 数据。
 
-见到 F 未？由头数，有三个。佢哋都要用返旧嗰个号码。依家再拉落最尾睇，覆盖率依然系一百巴仙。行到某一行，同埋嗰行交出嚟嘅答案啱唔啱，系两个要分开验嘅事。
+同一份测试开两个独立程式。第一个写完名单就停，第二个攞返回执。开咗 parallel，每个程式有自己嘅档，唔会相互盖过。特登用 os._exit 停机之前，coverage 嘅 _exit 补丁帮我哋储低第一份。呢个方法只处理今次呢种退出方式。
 
-**台上**　执行 uv run --locked demo.py wrong。先睇 3 failed, 11 passed，再睇 TOTAL。退出码 1 系预期。按一下揭晓。
+**台上**　按一下出合并同 HTML 报告。有人追问先解释 _exit，呢个唔代表突然断电都储到。
 
-有追问先跑　`uv run --locked demo.py wrong`　[睇预演输出](demo-output.md#wrong)
+**对照**　pyproject.toml · parallel = true、patch = ["_exit"] · demo.py · report · [coverage.readthedocs.io](https://coverage.readthedocs.io/en/latest/config.html)
 
-**对照**　demo.py · wrong
+## 第 21 页　边条测试开咗呢个程式？
 
-## 现场 39/45　原第 46 页　两份都系 100%，你会交边份？
+**10:52–11:23**　页内按 2 下　由 pytest 传递测试名，唔使另外发明编号。
 
-**21:00–21:47**　页内按 1 下
+每次 pytest 做准备，都知道而家跑紧边条测试。第一行攞个名，准备好张表时一齐交畀测试。你见到 table.test_id，呢度系测试资料入面个名，冇写入报名名单。呢个名之后会跟住两次报名命令。
 
-两份程序都行过晒，覆盖率一模一样。但系派错号嗰份，十四个测试入面有三个唔过。写完等唔到、重复交表、重开程序，三次都要攞返旧回执。覆盖率帮我揾漏咗边条路，张飞入唔入到场，就要拎去对名单先知。
+**台上**　先框住名称来源，再指住传入去嘅位置。
 
-**台上**　按一下圈三个失败。用预演记录。有人想重做可以跑 wrong。
+**对照**　tests/test_booking.py · table 同 book，两个位置嘅节录 · [coverage.readthedocs.io](https://coverage.readthedocs.io/en/latest/contexts.html)
 
-**对照**　同一份测试 · demo.py report / wrong 两次运行
+## 第 22 页　点样喺报告见返个测试名？
+
+**11:23–11:50**　页内按 2 下　分清储存测试名同显示测试名。
+
+上面跑程式时，用 context 标低今次系边条测试。下面出 HTML 时，show-contexts 将储低嘅名显示返出嚟。两个参数各有各做。
+
+**台上**　一个红框讲写入，一个讲显示。呢两段都系现成示范指令入面自动做嘅。
+
+**对照**　tests/test_booking.py · book · demo.py · report · [coverage.readthedocs.io](https://coverage.readthedocs.io/en/latest/contexts.html)
+
+## 第 23 页　同一个测试名，一路去到 HTML 报告
+
+**11:50–12:22**　页内按 1 下　跟实一个测试名，由测试去到第 121 行。
+
+条测试个名好长，唔使逐只字背，认住开头嘅 fresh process 就得。pytest 将个名交畀报名命令。到第一个程式喺第一百二十一行停低，coverage 会记低系边条测试行到呢度。合并之后，我哋开网页睇返。
+
+**台上**　由左至右指住四个图标。按一下圈住第 121 行。
+
+**对照**　tests/test_booking.py · test_fresh_process_recovers_booking_after_commit · agent_testing_demo/booking.py · 第 121 行 · [coverage.readthedocs.io](https://coverage.readthedocs.io/en/latest/contexts.html)
+
+## 第 24 页　抽起重开程式嗰条测试，会漏咗边行？
+
+**12:22–13:00**　页内按 2 下　用真实报告分别认出冇行过、行过同边条测试行过。
+
+我预先跑咗两份报告。第一份抽起重开程式嗰条，其他十三条都过晒，但第一百二十一行系红色。加返嗰条，右手边出现一个 context。按落去，个名同上一页一样。跟住我会净系跑呢一条，睇吓重开之后真系攞返边个号码。
+
+**台上**　先睇红行。第一次按出完整报告嗰行，第二次按开测试名。呢页系本机报告截图。
+
+预演或答问用　`uv run --locked demo.py gap`　[睇输出](demo-output.md#gap)
+
+**对照**　demo.py · gap、report · htmlcov/gap 同 htmlcov/report · booking.py 第 121 行 · [coverage.readthedocs.io](https://coverage.readthedocs.io/en/latest/contexts.html)
+
+## 第 25 页　写完就停，重开揾唔揾得返张飞？
+
+**13:00–13:51**　页内按 1 下　用退出前后两个编号验收恢复，再由报告追返测试名。
+
+第一个程式写完就停，张飞未交畀小林。pytest 自己查名单，抄低原本个编号。新程式只收到同一份确认，冇收到答案。睇吓新程式交返嚟嗰张飞，号码系咪一样？跟住开报告，按一百二十一行嘅 1 ctx。
+
+**台上**　终端先对两个编号，再开 htmlcov/restart 入面嘅 booking.py。返嚟按一下。
+
+现场第 3 段，按 Enter　`uv run --locked demo.py restart`　[睇输出](demo-output.md#restart)
+
+**对照**　tests/test_booking.py · test_fresh_process_recovers_booking_after_commit · demo.py · restart · presentation/demo-output.md · restart
 
 ---
 
-## 现场 40/45　原第 47 页　换个情况，改咗啲 code，原本嘅测试仲用唔用得？
+## 第 26 页　正常报名试过喇，点样喺本机重现超时？
 
-**21:47–22:01**
+**13:51–14:02**　直接讲，唔使按键　拣得准喺写入之前定之后制造故障。
 
-下次叫 AI 改里面个写法，今日写嘅测试又使唔使改？
+正常报名同重开我哋都试到。再难少少，如果个程式冇停，只系等唔到回音，点知佢会点做？
 
-**台上**　提一提开场 reserve 改名嗰个例子。
+**台上**　先问大家收唔到回执，有冇可能已经扣咗位。
 
-## 备查　原第 48 页　交咗两次表，应该派几张回执？
+## 第 27 页　同样收唔到回执，下一步可以好唔同
 
-**答问时选用**　页内按 1 下
+**14:02–14:36**　页内按 1 下　分清未写入、已写入同应该停止嘅情况。
 
-同样系两个程式一齐报名，有两个玩法。第一个，小林同小陈各有一份确认，但只剩一席。边个先都好，只可以有一个人成功。第二个，同一份确认畀咗两个程式，两边都应该收到同一个号码。数一数，两次嘅名单都只会多一行。
+名额满咗，当然唔应该派飞。但超时麻烦好多。假如张表未送到，重试要帮小林登记。如果已经写好咗，就要揾返嗰笔。如果两次都冇回音，助手都唔可以讲成功。企喺小林嗰边，单靠等唔到回复，分唔出中间两种。
 
-**台上**　执行 uv run --locked demo.py race。先问边个可以赢，再按一下圈出回执嘅分别。测试唔指定边个先到。
+**台上**　按一下框出中间两行。下一页介绍点样拣超时嘅位置。
 
-有追问先跑　`uv run --locked demo.py race`　[睇预演输出](demo-output.md#race)
+**对照**　tests/test_booking.py · test_sold_out_booking_leaves_no_record_or_receipt、test_retry_reserves_one_seat、test_two_timeouts_stop_without_a_receipt
 
-**对照**　tests/test_booking.py · test_two_people_compete_for_last_seat / test_two_processes_submit_the_same_confirmation
+## 第 28 页　OpenResty 点样控制边一刻超时？
 
-## 备查　原第 49 页　得返一个位，点样先唔会派多咗？
+**14:36–15:11**　页内按 1 下　认识请求经过代理同直接查表两条路。
 
-**答问时选用**　页内按 2 下
+OpenResty 用 Nginx 接请求，可以执行 Lua 呢种编程语言。图上面系报名工具写表条路，代理可以喺交畀 Floci 之前等，或者等 Floci 写完再拖住回复。问模型嗰啲请求照常转发。下面嗰条系 pytest 查表嘅路，完全唔经代理。
 
-呢个时候净系喺程式度问一问有冇位，未必够。甲乙都可以话自己头先见到有位。我将两个条件放喺同一笔资料库交易入面。第一，呢份确认未用过。第二，扣之前仲有位。咁就唔使喺每条路都自己写半套补救程序。
+**台上**　由左到右讲写入，再按一下出直接查表嘅绿线。
 
-**台上**　ConditionExpression 即系要过关先可以写。第一个红框讲同一份申请，第二个讲最后一席。两行系同一笔交易两个操作各自嘅条件。
+**对照**　tests/test_booking.py · fault_proxy、book、persisted_state · tests/openresty/nginx.conf · tests/openresty/booking_fault.lua · [openresty.org](https://openresty.org/en/)
 
-**对照**　agent_testing_demo/booking.py · BookingStore.reserve · TransactItems 中的 Put 和 Update
+## 第 29 页　每条测试点样拣用边条 Lua 规则？
 
-## 现场 41/45　原第 50 页　写端到端测试，系咪真系咁麻烦？
+**15:11–15:42**　页内按 2 下　将一个测试参数对返代理实际执行嘅规则。
 
-**22:01–22:25**
+pytest 开代理嗰阵，将今次拣嘅故障写入 fault_mode.lua。上面系 OpenResty 嘅配置，收到请求就行 booking_fault。下面系 Lua 喺程式开头读返今次个模式。换个测试就用另一份设置。SDK 一次请求只试一次，后面见到嘅重试就系助手再次叫工具。
 
-如果每条路都要自己判够唔够位、扣位、再做补救，测试当然长。呢度入口先验资料，助手净系负责转交，资料库一齐检查仲有位同有冇重复。开表查表写一次，下一条测试就用得返。
+**台上**　按一下指出边度叫 Lua，第二下指出边度读设置。
 
-**台上**　指住三样职责。跟住试一个唔影响用户嘅改动。
+**对照**　tests/test_booking.py · fault_proxy 写入 fault_mode.lua，再挂载到代理容器。 · tests/openresty/nginx.conf · access_by_lua_block · tests/openresty/booking_fault.lua
 
-**对照**　agent_testing_demo/__main__.py · Options · agent_testing_demo/booking.py · Agent / BookingStore · tests/test_booking.py · table / book
+## 第 30 页　情况一　未写入就超时
 
-## 现场 42/45　原第 51 页　Demo 7　入面改咗名，测试要改几行？
+**15:42–16:15**　页内按 2 下　见到未写入时，知道重试要真正登记。
 
-**22:25–23:20**　页内按 2 下
+头先嘅设置拣咗写入前超时。Lua 行到呢度会等四秒，工具只等两秒就放弃等回复。第一次根本未交畀 Floci，所以仲有十个位。下一次代理放行，工具先至真正登记。呢条命令会将写入前同写入后各试一次。
 
-我将 reserve 改做 reserve_seat，连调用嗰行一齐改。报名入口冇变，回执格式冇变。你估要改几多行测试？零行，原本十四个照过。因为我哋验嘅系小林报唔报到名，唔使知道里面个方法叫咩。
+**台上**　一按出超时，第二下出重试。台上唔使另外跑，下一页现场试第二种。
 
-**台上**　跑 refactor。先按一下指出改名，等台下答，再按一下揭晓。
+预演或答问用　`uv run --locked demo.py timeouts`　[睇输出](demo-output.md#timeouts)
 
-现场按 Enter　`uv run --locked demo.py refactor`　[睇预演输出](demo-output.md#refactor)
+**对照**　tests/openresty/booking_fault.lua · timeout-before-commit，先等 4 秒，冇转交第一次写入。 · agent_testing_demo/__main__.py · read_timeout=2、total_max_attempts=1 · tests/test_booking.py · test_retry_reserves_one_seat
 
-**对照**　demo.py · variant("refactor") · 临时副本，完整 pytest 套件
+## 第 31 页　情况二　写完名单先超时
 
-## 现场 43/45　原第 52 页　喺自己部机过晒，上线前仲差啲乜？
+**16:15–17:08**　页内按 3 下　睇到第一次已经扣位。错版将重试当新报名，先至会扣多次。
 
-**23:20–23:37**
+左边系 OpenResty 嘅 Lua，右边系小林张报名表。第一下，申请已经交到 Floci，仲有九个位。第二下，拖住回复四秒，工具等两秒，唔知写入成功未。模型再要求交表，助手照做。我喺副本特登改错一行，令程式以为第二次交表系新报名。大家估吓，最后仲有几个位？
 
-我哋今日用本机嘅 Qwen。上线用另一只模型，换个讲法，佢可能做咗第二个决定。权限、速度同成本都要分开验。
+**台上**　第一下出写入成功，第二下出超时再交。跑 bug，指住 assert 8 == 9。第三下揭晓点解。
 
-**台上**　本机过晒唔等于上云一定过。唔用 Agent 又用唔用得？
+现场第 4 段，按 Enter　`uv run --locked demo.py bug`　[睇输出](demo-output.md#bug)
 
-**对照**　演示在本机运行 Qwen3 1.7B，不调用云端 AWS。
+**对照**　tests/openresty/booking_fault.lua · 节录写入成功一支，略去状态检查同日志。 · demo.py · bug 在副本将 confirmation_id 换成 call_id。 · presentation/demo-output.md · bug
 
-## 现场 44/45　原第 53 页　换咗做攞优惠券，你会点验收？
+---
 
-**23:37–24:27**　页内按 3 下
+## 第 32 页　点样证明重试成功，又冇扣多一个位？
 
-换个冇 Agent 嘅例子。派咗张优惠券，画面仲转紧，你再按一次。会唔会多咗一张？第一，拖慢派完券嗰次回复。第二，喺平时个领取入口再按。第三，自己查户口，净系多一张，个券号同画面一样。听朝叫 AI 改代码之前，先写低呢三句。
+**17:08–17:20**　直接讲，唔使按键　知道重试之后应该独立验收边啲结果。
 
-**台上**　按三下。每次等台下答咗先揭晓。
+有个好简单嘅办法，直头唔畀佢试第二次，咪唔会多扣啰。但如果第一次都未写入，小林点算？我哋要佢可以重试，仲要保住原本嗰张飞。
 
-## 备查　原第 54 页　返到屋企，点样喺自己部机试？
+**台上**　请台下讲出点样先算补救成功。
 
-**答问时选用**
+## 第 33 页　重试时，点认得系同一份报名？
 
-GitHub 摆住示范程式。git clone 下载一次，以后用 git pull 更新。Docker 负责开本机服务，uv 准备 Python 同套件。有仓库权限之后，第一次跑会下载约 1.83 GB 模型档，唔使自己开模型服务或者申请 AWS key。如果你时间唔多，就跑 bug 同 fix 两条，对返八个位同九个位嘅分别。未有仓库权限，拎编辑第 53 页三步试自己个项目一样得。
+**17:20–18:07**　页内按 2 下　分清调用号同确认号，再数位、查名单、对原回执。
 
-**台上**　仓库仍然私有，唔好话观众现时已经可以下载。已有副本使用 git pull --ff-only。
+好似打两次电话报名，两通电话有两个通话编号，但你得一份申请。上面用工具调用号认单，第二次就当咗新申请。下面改用小林原本嗰个确认号，资料库见到已经有呢单，就读返旧记录。点知真系同一张飞？首次写入成功，OpenResty 会记低个回执号。重试之后用佢、名单同小林张飞一齐对。
 
-**对照**　README.md · Python 3.14 · Docker · uv
+**台上**　按一下框出每次都会变嘅调用号。再按一下框出唔变嘅确认号，最后指住底下验收标准。
 
-## 现场 45/45　原第 55 页　AI 帮你写 code，仲要测到尾
+**对照**　agent_testing_demo/booking.py · BookingStore.reserve、book · demo.py · bug · tests/test_booking.py · test_retry_reserves_one_seat · tests/openresty/booking_fault.lua · saved receipt
 
-**24:27–25:00**
+## 第 34 页　用返同一条测试，再试写入后超时
 
-AI 帮我写少咗好多行 code，小林入唔入到场，始终要有人验。确认一次，名单一笔，剩九个位，回执对得返。轮到你个系统，边件事最怕俾人做两次？多谢大家。
+**18:07–18:58**　页内按 1 下　故障同输入不变，确认只修正识别申请嘅方式。
 
-**台上**　预留五分钟问答。下载方法喺编辑第 54 页，仓库暂时系私有。
+头先嗰条测试同超时位置都冇改。第一次写入嗰个号码由代理记低。第二个系小林真正收到嘅回执。你帮我对吓，两行系咪一样？再睇张名单，确认得一笔，九个位。之前同依家都叫过工具两次，所以单靠数调用次数分唔到啱定错。
+
+**台上**　现场先比对同一轮两个编号。按一下显示结果，再指返第 31 页嗰个 8。
+
+现场第 5 段，按 Enter　`uv run --locked demo.py fix`　[睇输出](demo-output.md#fix)
+
+**对照**　tests/test_booking.py · test_retry_reserves_one_seat[timeout-after-commit] · presentation/demo-output.md · bug、fix
+
+## 第 35 页　14 个测试，覆盖咗几多报名代码？
+
+**18:58–19:25**　页内按 1 下　识得解释 100% 嘅范围同分母。
+
+上面一百巴仙只计我哋自己个 Python 报名应用。九十六条可执行语句，同十二个分支结果都行过。模型本身、Floci、Lua 同测试工具都唔喺分母入面。
+
+**台上**　先讲左边两个分母，再按一下指出报告总数。呢个系预演嘅完整报告。
+
+预演或答问用　`uv run --locked demo.py report`　[睇输出](demo-output.md#report)
+
+**对照**　pyproject.toml · source = ["agent_testing_demo"] · demo.py · report · htmlcov/report/index.html · 14 个测试，含 tests/test_cli.py
+
+---
+
+## 第 36 页　本机测试过晒，我哋可以讲得出啲乜？
+
+**19:25–19:37**　直接讲，唔使按键　知道今次结果证明到咩，仲要补咩证据。
+
+本机通过晒，一百分。假如你系主办方，听日要真系开畀几千人用，呢份成绩表够唔够？
+
+**台上**　等一等。请台下讲一件本机仲未试嘅事。
+
+## 第 37 页　本机过晒，上线前仲要试乜？
+
+**19:37–20:08**　页内按 1 下　区分本机证据同真实环境先至验到嘅事。
+
+今日 Qwen 跟呢句粤语做过一次，唔代表换晒问法同模型都会一样。Floci 验到写入效果，真实 AWS 嘅权限同网络仲要另试。AI 如果加咗一条唔需要嘅入口，或者多叫十次服务，名单都可以完全正确。权限、入口同资源用量都要有人睇。
+
+**台上**　两行各讲一个正式环境嘅检查。按一下再加成本同攻击面。
+
+**对照**　tests/test_booking.py · test_model_requests_tool_without_writing、test_retry_reserves_one_seat · 今次只用本机模型同本机 AWS 接口，冇做正式环境测试。
+
+## 第 38 页　两份报告都系 100%，点知边份做啱？
+
+**20:08–21:15**　页内按 1 下　识得用覆盖率查漏，用测试名追踪，再靠断言验收实际效果。
+
+我依家将读返旧回执嗰行，改成派一个新号。等紧测试嗰阵，顺住呢三行睇。第一，行过晒未？第二，边条测试行过？第三，小林手上张飞，门口张名单认唔认得？两份成绩都系一百分，错版有三个测试捉到个错。AI 听日点改都好，我验嘅都系小林最后攞到咩。
+
+**台上**　即场跑 wrong。等紧嗰阵逐行解释。先估覆盖率，再按一下出两份结果。三条失败系写入后超时、同时交同一份申请、重开程式。
+
+现场第 6 段，按 Enter　`uv run --locked demo.py wrong`　[睇输出](demo-output.md#wrong)
+
+**对照**　demo.py · wrong_receipt、variant · presentation/demo-output.md · report、wrong · booking.py · 原本 return original_id, False，错版将 original_id 改成 booking_id。
+
+---
+
+## 第 39 页　两个 Agent 一齐交表，点样测会唔会扣多咗？
+
+**21:15–21:25**　直接讲，唔使按键　将原本嘅黑箱测试用喺两个程式一齐报名。
+
+香港站个 Bonus 系同一张订单换一种执行方法。今次我将一前一后嘅两次交表，改为两个助手一齐交，睇吓门口验飞嗰套方法仲用唔用得。
+
+**台上**　时间唔够，可以由第 38 页直接跳到第 47 页。
+
+## 第 40 页　两个请求，究竟系几多份报名？
+
+**21:25–21:46**　页内按 1 下　先分清同一单重交同两个人争位，先可以定预期。
+
+第一行，小林部手机同电脑交咗同一份确认，原本十个位。第二行，小林同阿陈各自确认，今次得返最后一个位。两种情况我都会见到两次请求，但张飞应该点派？
+
+**台上**　先讲上面，再按一下显示下面，畀大家估两边会点。
+
+**对照**　tests/test_booking.py · test_two_processes_submit_the_same_confirmation、test_two_people_compete_for_last_seat
+
+## 第 41 页　两边各自跑，点样先会争到同一个位？
+
+**21:46–22:08**　页内按 1 下　睇得出两个独立程式共享嘅资源系乜。
+
+如果每个助手有自己张表，各自都会以为仲有位。所以今次同一条测试入面开两个程式，畀佢哋同一个表名。开另一条测试先用新表。测试完之后，仍然系 pytest 直接查表。
+
+**台上**　指住两条线汇合嘅地方。按一下先出查表嗰条线。
+
+**对照**　tests/test_booking.py · table、book、test_two_people_compete_for_last_seat
+
+## 第 42 页　pytest 点样一齐交两份申请？
+
+**22:08–22:33**　页内按 2 下　整两次并发请求，沿用同一个公开入口。
+
+开两个工作线程就可以各自跑一条报名指令。submit 两次先至攞结果，程式有机会同时进行。呢度用小林同阿陈两个唔同确认号。我哋唔保证数据库一毫秒都唔差咁收到两份，只验最后有冇超卖。
+
+**台上**　第一次指出两个工作线程，第二次指出两份确认。
+
+**对照**　tests/test_booking.py · test_two_people_compete_for_last_seat，调整换行，attempt 缩写成 a。
+
+## 第 43 页　点样保证登记同扣位一齐成功？
+
+**22:33–22:54**　页内按 2 下　明白写入条件点样限制重复报名同超卖。
+
+登记同扣位放入同一次 TransactWriteItems。喺 Python 先查到仲有位，唔保证写入嗰下仲有。登记嗰阵，呢个确认号要未用过。扣位嗰阵，剩低至少一个位先得。我将两样放入同一宗交易，任何一样唔得，就两样都唔做。
+
+**台上**　按一下解释认单，第二下解释余位，唔使观众背语法。
+
+**对照**　agent_testing_demo/booking.py · BookingStore.reserve、transact_write_items，两个 ConditionExpression 节录。
+
+## 第 44 页　第二次写唔到，应该派飞定拒绝？
+
+**22:54–23:20**　页内按 1 下　同样写唔入，按查到嘅记录决定交返旧飞定拒绝。
+
+资料库唔接受第二次写入，唔代表小林一定报唔到。如果查到同一个确认号已经有张飞，照畀返佢，唔再扣。相反，两个人争一位，迟咗嗰个揾唔到自己份申请，就唔可以攞咗人哋张飞。
+
+**台上**　先行上面，再按一下出下面。同一个确认号先可以攞原本张飞。
+
+**对照**　agent_testing_demo/booking.py · TransactionCanceledException 后用 ConsistentRead 查返同一份确认。
+
+## 第 45 页　点验收两个程式嘅结果？
+
+**23:20–23:44**　页内按 1 下　可以自己写出两个并发情况嘅验收要求。
+
+同一份确认重交，小林两边都要攞到同一个号，名单得一笔。得返一个位，两个人申请，边个先到都得，但只可以一个成功。睇埋名单，个号要属于成功嗰位。
+
+**台上**　按一下框出相同嘅报名笔数。再问观众，净系数到一笔够唔够？
+
+**对照**　tests/test_booking.py · 两条并发测试最后都用 persisted_state 核对编号、笔数同余位。
+
+## 第 46 页　两个助手一齐报名
+
+**23:44–24:26**　页内按 1 下　现场用两个真实程式验证并发时嘅业务结果。
+
+我唔估计边个助手行得快，亦唔写死小林一定赢。第一个测试只要求一个人成功，一个人被拒，唔可以有负数位。第二个测试就要见到同一个编号。两条都系由同一个入口报名，再独立查表。
+
+**台上**　切去终端。先指住 1 人被拒，再指住同一个编号，返嚟按一下。
+
+现场第 7 段，按 Enter　`uv run --locked demo.py race`　[睇输出](demo-output.md#race)
+
+**对照**　presentation/demo-output.md · race · tests/test_booking.py · test_two_people_compete_for_last_seat、test_two_processes_submit_the_same_confirmation
+
+## 第 47 页　Q&A
+
+**24:26–24:45**　直接讲，唔使按键　听众将同一套方法用返喺自己嘅工作。
+
+你返到公司，揾一样做两次就会出事嘅嘢。譬如派优惠券，按完等唔到，用户再按多次。你会查边张表，点知冇派多咗？就算个程式入面冇 Agent，只系用 AI 写代码，一样可以由入口试到结果。
+
+**台上**　先等观众畀一个例子。下页系代码同练习，可以留喺画面答问。
+
+## 第 48 页　AI 改完代码，你会点验收？
+
+**24:45–25:00**　直接讲，唔使按键　记得可以即刻拿去用嘅方法，同埋重现改名实验嘅位置。
+
+今次我改咗写入方法个名，十四个测试照过，一行测试都冇改。报名助手只系个例子。下次叫 AI 改代码之前，你试吓先讲清楚，有咩结果一定要保持一样。多谢大家。
+
+**台上**　现阶段仓库系私人，唔好请台下即刻下载。获权限之后，可以跟 README 嘅步骤准备。
+
+预演或答问用　`uv run --locked demo.py refactor`　[睇输出](demo-output.md#refactor)
+
+**对照**　[github.com](https://github.com/alex-au-922/agent-e2e-testing-with-pytest) · README.md · 安装同准备步骤 · demo.py · refactor

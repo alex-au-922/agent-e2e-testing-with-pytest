@@ -1,6 +1,6 @@
 # Qwen 图标
 
-PowerPoint 第 15 页用咗 [Lobe Icons 嘅 Qwen 图标](https://github.com/lobehub/lobe-icons/blob/master/packages/static-svg/icons/qwen-color.svg)。以下系[原许可](https://github.com/lobehub/lobe-icons/blob/master/LICENSE)。
+PowerPoint 第 10 页用咗 [Lobe Icons 嘅 Qwen 图标](https://github.com/lobehub/lobe-icons/blob/master/packages/static-svg/icons/qwen-color.svg)。以下系[原许可](https://github.com/lobehub/lobe-icons/blob/master/LICENSE)。
 
 MIT License
 

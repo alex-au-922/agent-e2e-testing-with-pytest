@@ -100,22 +100,22 @@ def test_one_confirmation_takes_one_seat(table: BookingTable) -> None:
 
 ## 跟投影片逐段重跑
 
-下表用 PowerPoint 编辑画面嘅原页码。`uv run --locked demo.py` 后面加下面嘅名称。每条都可以独立跑。只有 `bug` 同 `wrong` 预期会报错。`bug`、`wrong` 同 `refactor` 只改临时副本，测试代码原样复制，跑完会清理。
+PowerPoint 共 48 页。放映、讲稿同终端用同一套页码。开 `uv run --locked --offline stage.py` 跟住现场七段，或者拣下面任何一条指令独立跑。只有 `bug` 同 `wrong` 预期会报错。佢哋同 `refactor` 只改临时副本，测试原样复制，跑完会清理。
 
-| 页 | 指令 | 现场睇边度 |
-| --- | --- | --- |
-| 12 | `uv run --locked demo.py book` | 独立查表，回执编号要对得上 |
-| 17 | `uv run --locked demo.py model` | 问 Qwen 两句，睇工具请求同文字回复。未执行工具，仲有 10 位 |
-| 18 | `uv run --locked demo.py words` | Floci 默认固定回复，冇回执，仲有 10 个位 |
-| 27 | `uv run --locked demo.py bug` | 只确认一次，扣咗两个位 |
-| 31 | `uv run --locked demo.py fix` | 同样超时，重试攞返原编号 |
-| 32 | `uv run --locked demo.py timeouts` | 写入前、写入后分别超时，最后都剩 9 位 |
-| 36 | `uv run --locked demo.py restart` | 写完就退出，重开攞返原回执 |
-| 41 | `uv run --locked demo.py gap` | 抽起重启测试，13 个都过，报告第 121 行仲系红色 |
-| 42 | `uv run --locked demo.py report` | 加返重启测试，点开 `1 ctx` 睇测试名 |
-| 45 | `uv run --locked demo.py wrong` | 故意派错编号，覆盖率仲系 100%，3 个测试唔过 |
-| 48 | `uv run --locked demo.py race` | 两个人争最后一位只可以有一个成功，同一份确认交两次就要攞到同一个编号 |
-| 51 | `uv run --locked demo.py refactor` | 改内部方法名同调用位置，原来 14 个测试照过 |
+| 页 | 示范 | 指令 | 睇咩结果 |
+| ---: | --- | --- | --- |
+| 11 | 现场 1 | `uv run --locked demo.py book` | 回执号对得上独立查到嘅编号。名单 1 笔，空位 10 → 9。 |
+| 15 | 任选 | `uv run --locked demo.py words` | Floci 默认净系回固定文字。冇执行工具，冇回执，空位 10。 |
+| 17 | 现场 2 | `uv run --locked demo.py model` | 「确认」有工具请求，「查询」净系回文字。今次刻意唔执行，名单 0 笔。 |
+| 24 | 任选 | `uv run --locked demo.py gap` | 抽起重开程式嗰条，13 个照过，覆盖率跌到 98%。第 121 行变红。 |
+| 25 | 现场 3 | `uv run --locked demo.py restart` | 先抄低名单个号，重开收到同一个号。喺第 121 行按 1 ctx，睇返测试名。 |
+| 30 | 任选 | `uv run --locked demo.py timeouts` | 写入前同写入后各试一次。前者要补登记，后者要攞返原回执。 |
+| 31 | 现场 4 | `uv run --locked demo.py bug` | 错版将重试当新申请。两个编号，名单 2 笔，剩 8 位。预期见到 assert 8 == 9。 |
+| 34 | 现场 5 | `uv run --locked demo.py fix` | 同一条测试，工具照样行两次。首次写入同回执同号，名单 1 笔，剩 9 位。 |
+| 35 | 任选 | `uv run --locked demo.py report` | 14 个过晒。只计应用，96 条 Python 语句同 12 个分支结果全部行过。 |
+| 38 | 现场 6 | `uv run --locked demo.py wrong` | 特登派错飞，3 个测试唔过、11 个过。两份报告都系 100%。 |
+| 46 | 现场 7 | `uv run --locked demo.py race` | 争最后一位得一个人成功。同一份确认交两次，攞返同一个号，只扣一个位。 |
+| 48 | 任选 | `uv run --locked demo.py refactor` | 将内部 reserve 方法改名为 reserve_seat。测试改 0 行，14 个照过。 |
 
 `restart`、`gap`、`report`、`wrong` 分别产生 `htmlcov/<名称>/index.html`。HTML 喺本机生成，四份可以并排睇。头三条会清理之前嘅原始覆盖数据，同一个目录请逐条跑。
 
