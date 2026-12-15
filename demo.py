@@ -66,7 +66,7 @@ def wrong_receipt() -> None:
         scratch = Path(directory)
         variant(scratch, "wrong")
         try:
-            run("coverage", "run", "-m", "pytest", "-q", "--tb=no", cwd=scratch)
+            run("coverage", "run", "-m", "pytest", "-q", "--tb=short", cwd=scratch)
         finally:
             run("coverage", "combine", "-q", cwd=scratch)
             run("coverage", "report", "-m", cwd=scratch)

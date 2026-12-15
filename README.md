@@ -1,8 +1,10 @@
 # 用 AI 写代码，还是要测端到端
 
-**小林按咗一次「确认」。等极都冇回音，助手帮佢再交一次。原本有 10 个位，点解得返 8 个？**
+**假设仲有十分钟开场，门口认唔到小林张飞。客户问你「咁叫佢再报一次，得唔得？」**
 
-喺门口验飞，你要睇三样嘢。小林个名只出现一次，仲有 9 个空位，佢手上张飞嘅编号要对得上张名单。就算 AI 改晒入面啲代码，呢三个要求都冇变。
+假如你系落到客户现场负责交付嘅工程师（FDE），叫佢再报可能扣多一个位，叫佢等又可能根本未登记。趁未交货，喺本机重现两种超时。由报名入口试，再自己查表。小林只确认一次，名单应该得一笔，10 个空位剩 9 个，佢手上张飞嘅编号要对得上名单。AI 改完代码，再跑同一条测试就可以验多次。
+
+[第 31 页](presentation/demo-output.md#bug)试多扣一位。[第 38 页](presentation/demo-output.md#wrong)再试一种容易睇漏嘅错。名单同余位都啱，100% 覆盖率，派出去嘅编号却对唔上。门口验飞系假设场景，测试用本机嘅报名表同回执，唔使客户资料。
 
 AWS Community Day 广州 · Alex Au · Hong Kong Python User Group
 
@@ -68,9 +70,10 @@ uv run --locked demo.py fix
 
 两次跑同一个 pytest 用例。[OpenResty](https://openresty.org/en/) 喺报名工具同 Floci 之间做代理。转交申请、拖住回复呢两步，用 Lua 写成规则。
 
-1. [nginx.conf](tests/openresty/nginx.conf) 入面嘅 `access_by_lua_block` 会执行 [booking_fault.lua](tests/openresty/booking_fault.lua)。今次只处理第一笔报名写入，重试照常转发。
-2. `ngx.location.capture` 先将申请转交畀 Floci。收到写入成功嘅回应之后，`ngx.sleep(4)` 先至等多 4 秒。张名单已经有小林，仲有 9 个位。
-3. 报名工具只等 2 秒。等唔到回音就交返「结果未知」，程式准再问一次，Qwen 今次要求助手再交。pytest 查表直接去 Floci，唔经呢个代理。
+1. pytest 喺[同一条测试](tests/test_booking.py#L254)拣超时位置。今次拣写入后超时，[fixture](tests/test_booking.py#L111) 写出嘅 `fault_mode.lua` 得一行 `return "timeout-after-commit"`，再将档案[挂入代理容器](tests/test_booking.py#L127)。
+2. [nginx.conf](tests/openresty/nginx.conf#L25) 入面嘅 `access_by_lua_block` 会执行 [booking_fault.lua](tests/openresty/booking_fault.lua)。今次只处理第一笔报名写入，重试照常转发。
+3. `ngx.location.capture` 先将申请转交畀 Floci。收到写入成功嘅回应之后，`ngx.sleep(4)` 先至等多 4 秒。张名单已经有小林，仲有 9 个位。
+4. 报名工具只等 2 秒。等唔到回音就交返「结果未知」，程式准再问一次，Qwen 今次要求助手再交。pytest 查表直接去 Floci，唔经呢个代理。
 
 | 可以直接睇到嘅结果 | 错版 `bug` | 修正版 `fix` |
 | --- | --- | --- |
@@ -102,6 +105,8 @@ def test_one_confirmation_takes_one_seat(table: BookingTable) -> None:
 
 PowerPoint 共 48 页。放映、讲稿同终端用同一套页码。开 `uv run --locked --offline stage.py` 跟住现场七段，或者拣下面任何一条指令独立跑。只有 `bug` 同 `wrong` 预期会报错。佢哋同 `refactor` 只改临时副本，测试原样复制，跑完会清理。
 
+第 38 页跑 `wrong`，`stage.py` 会核对失败原因、测试数同覆盖率，最后印出名单同回执嘅完整编号。编号每次都会变，只比较同一轮输出。单独跑 `demo.py wrong` 可以喺失败详情睇到两个编号。
+
 | 页 | 示范 | 指令 | 睇咩结果 |
 | ---: | --- | --- | --- |
 | 11 | 现场 1 | `uv run --locked demo.py book` | 回执号对得上独立查到嘅编号。名单 1 笔，空位 10 → 9。 |
@@ -113,7 +118,7 @@ PowerPoint 共 48 页。放映、讲稿同终端用同一套页码。开 `uv run
 | 31 | 现场 4 | `uv run --locked demo.py bug` | 错版将重试当新申请。两个编号，名单 2 笔，剩 8 位。预期见到 assert 8 == 9。 |
 | 34 | 现场 5 | `uv run --locked demo.py fix` | 同一条测试，工具照样行两次。首次写入同回执同号，名单 1 笔，剩 9 位。 |
 | 35 | 任选 | `uv run --locked demo.py report` | 14 个过晒。只计应用，96 条 Python 语句同 12 个分支结果全部行过。 |
-| 38 | 现场 6 | `uv run --locked demo.py wrong` | 特登派错飞，3 个测试唔过、11 个过。两份报告都系 100%。 |
+| 38 | 现场 6 | `uv run --locked demo.py wrong` | 1 笔，剩 9 位。名单同回执唔同号。覆盖率仲系 100%，但 3 个测试唔过，呢版唔交。 |
 | 46 | 现场 7 | `uv run --locked demo.py race` | 争最后一位得一个人成功。同一份确认交两次，攞返同一个号，只扣一个位。 |
 | 48 | 任选 | `uv run --locked demo.py refactor` | 将内部 reserve 方法改名为 reserve_seat。测试改 0 行，14 个照过。 |
 

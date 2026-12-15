@@ -277,7 +277,10 @@ def test_retry_reserves_one_seat(table: BookingTable, fault_proxy: FaultProxy) -
         f"名单 {len(booking_ids)} 笔  |  剩 {remaining} 个位"
     )
     assert remaining == 9, "一次确认只能占一个名额"
-    assert booking_ids == [result["booking_id"]]
+    assert booking_ids == [result["booking_id"]], (
+        f"名单 {len(booking_ids)} 笔，剩 {remaining} 位。"
+        f"名单编号 {', '.join(booking_ids)}，回执编号 {result['booking_id']}"
+    )
     if first_write is not None:
         assert result["booking_id"] == first_write[1].decode()
 

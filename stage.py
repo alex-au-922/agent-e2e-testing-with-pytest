@@ -1,6 +1,7 @@
 """Run seven live demos in order, or use --all for all twelve experiments."""
 
 import argparse
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -12,10 +13,10 @@ SCENES = {
     "gap": (24, "抽起重开程式嗰条测试，第 121 行仲有冇人试过？"),
     "restart": (25, "写完就停，重开攞唔攞得返原本张飞？边条测试行过呢度？"),
     "timeouts": (30, "写入之前同之后超时，重试要做嘅嘢有咩分别？"),
-    "bug": (31, "名单已经写好，再交一次，点解净返 8 个位？"),
+    "bug": (31, "客户只确认过一次。叫助手再试，会唔会扣多一个位？"),
     "fix": (34, "用返同一个确认号。试两次，最后扣咗几个位？"),
     "report": (35, "14 个测试跑完，100% 计紧边啲代码？"),
-    "wrong": (38, "特登派错回执。边个会捉到，pytest 定 coverage.py？"),
+    "wrong": (38, "名单得一笔，仲有 9 位。点解小林张飞喺门口对唔到号？"),
     "race": (46, "两个人争最后一位，同一个人交两次表，有咩分别？"),
     "refactor": (48, "改咗里面个方法名，原本 14 个测试要改几多？"),
 }
@@ -43,11 +44,21 @@ def play(scene: str) -> None:
         )
     if scene == "bug" and not any("assert 8 == 9" in line for line in output):
         raise SystemExit("今次冇见到多扣一个位。睇返上面，查清楚点解唔过。")
-    if scene == "wrong" and not (
-        any("3 failed, 11 passed" in line for line in output)
-        and any(line.startswith("TOTAL") and "100%" in line for line in output)
-    ):
-        raise SystemExit("派错回执呢段同预期唔同。睇返边几个测试唔过同埋覆盖率。")
+    if scene == "wrong":
+        log = "".join(output)
+        mismatch = re.search(
+            r"名单 1 笔，剩 9 位。名单编号 ([a-f0-9-]+)，回执编号 ([a-f0-9-]+)", log
+        )
+        if not (
+            mismatch
+            and mismatch[1] != mismatch[2]
+            and "3 failed, 11 passed" in log
+            and any(line.startswith("TOTAL") and "100%" in line for line in output)
+        ):
+            raise SystemExit("睇返出错原因、名单同回执编号，仲有覆盖率。")
+        print("\n名单 1 笔，剩 9 位。两个编号对唔上。")
+        print(f"名单编号  {mismatch[1]}")
+        print(f"回执编号  {mismatch[2]}")
     if expected:
         print("今次特登改错一行，pytest 捉到个错。")
 
