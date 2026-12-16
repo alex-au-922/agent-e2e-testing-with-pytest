@@ -1,0 +1,37 @@
+[tools]
+python = "3.14"
+uv = "0.9.2"
+
+[tasks.default]
+description = "Run the black-box suite and enforce complete application coverage"
+depends = ["test"]
+
+[tasks.doctor]
+description = "Check Python, uv and the local Docker engine"
+run = ["python --version", "uv --version", "docker version"]
+
+[tasks.init]
+description = "Install the locked app and test dependencies"
+run = "uv sync --locked"
+
+[tasks.check]
+description = "Check formatting, lint and strict Python types"
+run = [
+  "uv run --locked ruff check src tests demo.py stage.py",
+  "uv run --locked ruff format --check src tests demo.py stage.py",
+  "uv run --locked pyright",
+]
+
+[tasks.test]
+description = "Run pytest, collect Lambda coverage and write HTML and JSON reports"
+run = [
+  "uv run --locked pytest",
+  "uv run --locked coverage combine",
+  "uv run --locked coverage html --fail-under=0",
+  "uv run --locked coverage json --fail-under=0",
+  "uv run --locked coverage report",
+]
+
+[tasks.demo]
+description = "Rehearse the seven live scenes"
+run = "uv run --locked --offline stage.py"

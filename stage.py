@@ -8,7 +8,7 @@ from pathlib import Path
 
 SCENES = {
     "book": (11, "由报名入口试一次。回执同名单嘅编号对唔对得上？"),
-    "words": (15, "Floci 净系回固定文字，个助手会唔会派飞？"),
+    "words": (17, "Floci 净系回固定文字，个助手会唔会派飞？"),
     "model": (17, "Qwen 要求交表，张名单就一定有小林？"),
     "gap": (24, "抽起三条重复交表嘅测试，边行代码冇人试过？"),
     "restart": (25, "唔睇第一次嘅回执，换个 Lambda 再交。拎唔拎得返原本个编号？"),
@@ -53,7 +53,7 @@ def play(scene: str) -> None:
             mismatch
             and mismatch[1] != mismatch[2]
             and "3 failed, 11 passed" in log
-            and any(line.startswith("TOTAL") and "100%" in line for line in output)
+            and any(line.startswith("TOTAL") and "100.00%" in line for line in output)
         ):
             raise SystemExit("睇返出错原因、名单同回执编号，仲有覆盖率。")
         print("\n名单 1 笔，剩 9 位。两个编号对唔上。")

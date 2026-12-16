@@ -11,3 +11,4 @@ presentation/.build/
 ~$*
 .env
 .env.*
+/output/

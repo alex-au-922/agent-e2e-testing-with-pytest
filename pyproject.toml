@@ -6,6 +6,7 @@ requires-python = ">=3.14,<3.15"
 dependencies = [
     "boto3>=1.40",
     "pydantic>=2",
+    "pydantic-settings>=2,<3",
     "strands-agents==1.64.0",
 ]
 
@@ -22,20 +23,45 @@ dev = [
     "types-docker>=7,<8",
 ]
 
+[tool.uv]
+package = false
+
 [tool.pyright]
 typeCheckingMode = "strict"
-include = ["agent_testing_demo", "tests", "demo.py", "stage.py"]
+include = ["src", "tests", "demo.py", "stage.py"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+addopts = "-ra --strict-markers --junitxml=output/junit.xml"
 
 [tool.coverage.run]
 branch = true
-source = ["agent_testing_demo"]
+core = "sysmon"
+source = ["src"]
+data_file = "output/coverage/.coverage"
 parallel = true
 relative_files = true
 context = "${COVERAGE_CONTEXT-}"
+
+[tool.coverage.paths]
+source = ["src", "/var/task/src"]
+
+[tool.coverage.report]
+precision = 2
+show_missing = true
+fail_under = 100
+
+[tool.coverage.html]
+directory = "output/htmlcov"
+show_contexts = true
+
+[tool.coverage.json]
+output = "output/coverage.json"
+show_contexts = true
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
 
 [tool.ruff]
 target-version = "py314"

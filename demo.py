@@ -5,19 +5,15 @@ import shlex
 import shutil
 import subprocess
 import sys
-from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import docker
 from coverage import Coverage
-
-from tests.lambda_image import build_image
 
 ROOT = Path(__file__).resolve().parent
 AFTER = "test_retry_reserves_one_seat[timeout-after-commit]"
-RECOVERY = "test_fresh_lambda_recovers_booking_after_commit"
-REPEATED = "test_two_lambdas_submit_the_same_confirmation"
+RECOVERY = "test_fresh_lambda_recovers_booking_after_commit[two-lambdas]"
+REPEATED = "test_two_lambdas_submit_the_same_confirmation[two-lambdas]"
 CASES = {
     "book": "test_one_confirmation_takes_one_seat",
     "model": "test_model_requests_tool_without_writing",
@@ -39,31 +35,31 @@ def run(*args: str, cwd: Path = ROOT) -> None:
 
 def variant(destination: Path, name: str) -> None:
     """Copy only the application and unchanged tests. Never edit the checkout."""
-    for folder in ("agent_testing_demo", "tests"):
+    for folder in ("src", "tests"):
         shutil.copytree(
             ROOT / folder,
             destination / folder,
             ignore=shutil.ignore_patterns("__pycache__"),
         )
-    for name_of_file in ("pyproject.toml", "uv.lock", "Dockerfile", ".dockerignore"):
+    for name_of_file in ("pyproject.toml", "uv.lock"):
         shutil.copyfile(ROOT / name_of_file, destination / name_of_file)
-    source = destination / "agent_testing_demo" / "booking.py"
-    text = source.read_text(encoding="utf-8")
+    call = "self.store.reserve(self.confirmation_id)"
     if name == "bug":
-        changes = [("store.reserve(confirmation_id)", "store.reserve(call_id)")]
+        changes = [("agent.py", call, "self.store.reserve(call_id)")]
     elif name == "wrong":
-        changes = [("return original_id", "return booking_id")]
+        changes = [("booking.py", "return original_id", "return booking_id")]
     else:
         changes = [
-            ("def reserve(self,", "def reserve_seat(self,"),
-            ("store.reserve(confirmation_id)", "store.reserve_seat(confirmation_id)"),
+            ("booking.py", "def reserve(self,", "def reserve_seat(self,"),
+            ("agent.py", call, "self.store.reserve_seat(self.confirmation_id)"),
         ]
-    for before, after in changes:
+    for filename, before, after in changes:
+        source = destination / "src" / filename
+        text = source.read_text(encoding="utf-8")
         if text.count(before) != 1:
             raise RuntimeError(f"Expected exactly one occurrence of {before!r}")
         print(f"- {before}\n+ {after}", flush=True)
-        text = text.replace(before, after)
-    source.write_text(text, encoding="utf-8")
+        source.write_text(text.replace(before, after), encoding="utf-8")
 
 
 def wrong_receipt() -> None:
@@ -80,29 +76,33 @@ def wrong_receipt() -> None:
                 "coverage",
                 "html",
                 "--show-contexts",
+                "--fail-under=0",
                 "-d",
-                str(ROOT / "htmlcov" / "wrong"),
+                str(ROOT / "output/htmlcov/wrong"),
                 cwd=scratch,
             )
 
 
 def report(scenario: str) -> None:
     run("coverage", "combine", "-q")
-    target = Path("htmlcov", scenario)
+    target = Path("output/htmlcov", scenario)
     if scenario == "report":
         run("coverage", "report", "-m", "--fail-under=100")
     elif scenario == "gap":
-        run("coverage", "report", "-m")
-    run("coverage", "html", "--show-contexts", "-d", str(target))
+        run("coverage", "report", "-m", "--fail-under=0")
+    run("coverage", "html", "--show-contexts", "--fail-under=0", "-d", str(target))
+    if scenario == "report":
+        run("coverage", "json")
     report_file = ROOT / target / "index.html"
     print(f"报告  {report_file.as_uri()}", flush=True)
 
     # Verify the line that gives a previous receipt back, even when the source moves.
     coverage = Coverage(
-        config_file=str(ROOT / "pyproject.toml"), data_file=str(ROOT / ".coverage")
+        config_file=str(ROOT / "pyproject.toml"),
+        data_file=str(ROOT / "output/coverage/.coverage"),
     )
     coverage.load()
-    source = ROOT / "agent_testing_demo" / "booking.py"
+    source = ROOT / "src" / "booking.py"
     (receipt_line,) = [
         n
         for n, text in enumerate(source.read_text().splitlines(), 1)
@@ -119,14 +119,18 @@ def report(scenario: str) -> None:
             raise RuntimeError(f"Expected a gap at booking.py:{receipt_line}")
         print(f"未跑到  booking.py 第 {receipt_line} 行  拎返原本嘅编号", flush=True)
         return
-    expected = {RECOVERY} if scenario == "restart" else {AFTER, RECOVERY, REPEATED}
-    if set(contexts) != {f"tests/test_booking.py::{name}" for name in expected}:
+    expected = {
+        "restart": {RECOVERY},
+        "fix": {AFTER},
+        "report": {AFTER, RECOVERY, REPEATED},
+    }[scenario]
+    if set(contexts) != expected:
         raise RuntimeError(
             f"Unexpected contexts at booking.py:{receipt_line}: {contexts}"
         )
     print(f"booking.py 第 {receipt_line} 行  |  {len(contexts)} ctx", flush=True)
-    for node_id in sorted(contexts):
-        print(f"  ←  {node_id.split('::')[-1]}", flush=True)
+    for test_name in sorted(contexts):
+        print(f"  ←  {test_name}", flush=True)
 
 
 def main() -> None:
@@ -139,21 +143,13 @@ def main() -> None:
         print(
             "准备报名 Lambda、Floci、本机模型同 OpenResty。第一次要联网。", flush=True
         )
-        with closing(docker.from_env()) as client:
-            print("报名 Lambda", build_image(client), flush=True)
-            for name in ("bug", "wrong", "refactor"):
-                with TemporaryDirectory(prefix="lambda-") as folder:
-                    variant(Path(folder), name)
-                    print(name, build_image(client, Path(folder)), flush=True)
-        checks = " or ".join(CASES[name] for name in ("model", "book", "fix"))
+        checks = " or ".join(CASES[name] for name in ("model", "book", "fix", "words"))
         run("pytest", "-q", "-s", "--tb=short", "-k", checks)
         print("准备好。台上跑 uv run --locked --offline stage.py")
         return
     if scene == "wrong":
         wrong_receipt()
         return
-    if scene in ("gap", "restart", "report"):
-        run("coverage", "erase")
     if scene == "gap":
         run(
             "pytest",
@@ -177,7 +173,7 @@ def main() -> None:
                 run(*args, cwd=scratch)
         else:
             run(*args)
-    if scene in ("gap", "restart", "report"):
+    if scene in ("gap", "restart", "fix", "report"):
         report(scene)
 
 
