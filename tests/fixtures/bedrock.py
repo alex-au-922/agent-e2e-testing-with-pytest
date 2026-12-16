@@ -20,9 +20,12 @@ SHA256 = "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a"
 
 
 def verify(path: Path) -> None:
+    digest = hashlib.sha256()
     with path.open("rb") as file:
-        if hashlib.file_digest(file, "sha256").hexdigest() != SHA256:
-            raise ValueError(f"Model SHA-256 mismatch. Check the file at {path}")
+        while chunk := file.read(1024 * 1024):
+            digest.update(chunk)
+    if digest.hexdigest() != SHA256:
+        raise ValueError(f"Model SHA-256 mismatch. Check the file at {path}")
 
 
 @pytest.fixture(scope="session")

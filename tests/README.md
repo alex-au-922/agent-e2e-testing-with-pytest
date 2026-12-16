@@ -2,6 +2,15 @@
 
 先睇 [test_booking.py](test_booking.py) 第一条。交一份已确认嘅申请，读回执，再独立查名单同余位。测试唔 import `src`，亦唔会直接叫 handler。改名例子用同一批测试验收。
 
+## 试一条，再跑晒成套
+
+```sh
+mise run test -- -q -s 'tests/test_recovery.py::test_retry_reserves_one_seat[timeout-after-commit]'
+mise run
+```
+
+第一条只试写入成功、收唔到回复。先对首次写入编号同重试回执，再睇名单得一笔，仲有 9 个位。第二条行晒全套，要求 `src` 语句同分支结果都去到 100%。两个指令都会更新 `output/htmlcov/index.html`。演讲要保留唔同场景嘅报告就用 `demo.py`。
+
 ## 边啲嘢可以共用？
 
 [conftest.py](conftest.py) 用 `pytest_plugins` 明列六个模块。要查一条测试准备咗啲乜，行 `uv run --locked pytest --setup-plan -k test_one_confirmation_takes_one_seat`。只睇计划唔会开服务。
@@ -40,4 +49,4 @@ Docker 可以将两个 tag 指向同一个镜像 ID，Testcontainers 收尾时�
 
 预演用 Python 3.14、Floci 2.3.0、coverage.py 7.17.3 同 sysmon。镜像同依赖跟仓库锁定版本。完整结果见[实跑记录](../presentation/demo-output.md)。
 
-完整报告入面，`src/booking.py` 有 3 行标作 excluded，系 `if TYPE_CHECKING:`、类型提示专用嘅导入同前面嘅空行。项目冇自订排除规则。91 条可执行语句每条都可以揾返相应嘅 pytest 测试名。
+完整报告入面，`src/booking.py` 有 3 行标作 excluded，系 `if TYPE_CHECKING:`、类型提示专用嘅导入同前面嘅空行。项目冇自订排除规则。101 条可执行语句每条都可以揾返相应嘅 pytest 测试名。

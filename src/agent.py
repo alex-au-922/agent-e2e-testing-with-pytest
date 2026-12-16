@@ -13,6 +13,7 @@ from strands.models import Model
 from strands.tools.executors import SequentialToolExecutor
 
 from src.booking import BookingStore
+from src.models import BookingResult
 
 BOOKING_INSTRUCTIONS = (
     "You handle confirmed event bookings. Use the reserve tool once to book the seat. "
@@ -21,15 +22,10 @@ BOOKING_INSTRUCTIONS = (
 )
 
 
-@dataclass(frozen=True)
-class BookingResult:
-    booking_id: str
-    tool_calls: int
-    tool_call_ids: list[str]
-
-
 @dataclass
 class BookingAgent:
+    """Expose a single reservation tool bound to the caller’s confirmation."""
+
     store: BookingStore
     model: Model
     confirmation_id: str
@@ -83,4 +79,8 @@ class BookingAgent:
             raise self._failure
         if self._receipt is None:
             raise RuntimeError("The agent did not complete the booking.")
-        return BookingResult(self._receipt, len(self._call_ids), self._call_ids)
+        return BookingResult(
+            booking_id=self._receipt,
+            tool_calls=len(self._call_ids),
+            tool_call_ids=self._call_ids,
+        )

@@ -136,7 +136,7 @@ Floci 喺本机扮演三个 AWS 服务。左边嘅 pytest 扮小林，调用 Lam
 
 **对照**　tests/fixtures/floci.py · tests/fixtures/proxy.py · tests/fixtures/lambdas.py · pyproject.toml · tool.coverage.run
 
-## 第 14 页　一轮 pytest，共用一个报名环境
+## 第 14 页　点样用 session fixture 共用 Floci？
 
 **06:12–06:49**　页内按 3 下　知边啲资源只开一次，边啲要每次重新准备。
 
@@ -160,11 +160,11 @@ Floci 喺本机扮演三个 AWS 服务。左边嘅 pytest 扮小林，调用 Lam
 
 **07:21–08:04**　页内按 3 下　分得开部署时畀嘅设置同用家交嘅报名资料。
 
-生产同测试都用同一份 src。表名同模型名交畀 pydantic-settings 读。AWS SDK 自己识读服务地址、代理同最多试几次。你见到个 HTTP_PROXY，下一节先教佢点样拖慢一次回复。最多试一次嘅意思系 SDK 发完唔会自己重试。等阵你见到两次交表，系助手再叫工具。
+小林交嘅系确认号同报名要求。Powertools 嘅 event_parser 会用 BookingRequest 验呢两样。至于写边张表、问边个模型，就由 pydantic-settings 读部署设置。AWS SDK 自己识读服务地址、代理同最多试几次。你见到个 HTTP_PROXY，下一节先教佢点样拖慢一次回复。最多试一次嘅意思系 SDK 发完唔会自己重试。等阵你见到两次交表，系助手再叫工具。
 
-**台上**　逐下指数据同模型、AWS 地址、代理同请求次数。打开 src/settings.py 同 src/handler.py，对住 Settings.model_validate({}) 示范。
+**台上**　逐下指数据同模型、AWS 地址、代理同请求次数。打开 src/handler.py。上面 @event_parser 验用户交嘅资料，入面 Settings.model_validate({}) 读部署设置。
 
-**对照**　tests/fixtures/lambdas.py · booking_functions。环境节录，另有 Bedrock 单独地址同测试名。 · src/settings.py · src/handler.py · [docs.aws.amazon.com](https://docs.aws.amazon.com/sdkref/latest/guide/feature-ss-endpoints.html)
+**对照**　tests/fixtures/lambdas.py · booking_functions。环境节录，另有 Bedrock 单独地址同测试名。 · src/settings.py · src/handler.py · src/models.py · BookingRequest、BookingResult · [docs.aws.amazon.com](https://docs.aws.amazon.com/sdkref/latest/guide/feature-ss-endpoints.html)
 
 ## 第 17 页　模型叫你交表，算唔算报咗名？
 
@@ -192,11 +192,11 @@ Floci 喺本机扮演三个 AWS 服务。左边嘅 pytest 扮小林，调用 Lam
 
 ## 第 19 页　点样用 coverage.py 包住 Lambda？
 
-**09:27–10:00**　页内按 3 下　理解点解改测试镜像嘅启动指令就可以量度同一份报名代码。
+**09:27–10:00**　页内按 4 下　理解点解改测试镜像嘅启动指令就可以量度同一份报名代码。
 
 左边系 lambda_image 呢个 session fixture 写入 Dockerfile 嘅内容。用 Python 3.14 嘅 Lambda 镜像，将成份 src 放入去。开机先行 coverage run，后面接住嘅程式就系上一页中间嗰个客户端。Floci 开函数嗰阵，用 ImageConfig 话畀佢知收到报名就揾 src.handler.handle。中间嗰个 USR1，下一页会用到。
 
-**台上**　先框 coverage run，再框 awslambdaric，最后睇返中间嗰行。台上可以打开 tests/fixtures/lambdas.py，畀大家睇埋完整 Dockerfile。
+**台上**　先指住 coverage run，再指储存信号同接收请求嘅客户端。最后睇下面，开函数时先指定用边个 handler。
 
 **对照**　tests/fixtures/lambdas.py · lambda_image 入面嘅 Dockerfile。长指令分行展示，略去镜像摘要同安装依赖。 · tests/fixtures/lambdas.py · booking_functions 用 ImageConfig 指定 src.handler.handle。 · [docs.aws.amazon.com](https://docs.aws.amazon.com/lambda/latest/dg/python-image.html) · [coverage.readthedocs.io](https://coverage.readthedocs.io/en/latest/commands/cmd_run.html)
 
@@ -364,9 +364,9 @@ Lua 先拣中写名单嘅请求，问模型唔会入到嚟。第一次会记低�
 
 **18:00–18:30**　页内按 1 下　识得解释 100% 嘅范围同分母。
 
-呢度嘅一百巴仙只计我哋自己个 Python 报名应用。九十一条可执行语句，同八个分支结果都行过。模型本身、Floci、Lua 同测试工具都唔喺分母入面。
+呢度嘅一百巴仙只计我哋自己个 Python 报名应用。一百零一条可执行语句，同八个分支结果都行过。模型本身、Floci、Lua 同测试工具都唔喺分母入面。
 
-**台上**　先讲上面两个分母，再按一下讲清楚范围。呢个系预演嘅完整报告。
+**台上**　先讲左边两个分母，喺右边揾到 Total，再按一下讲清楚范围。呢个系预演嘅完整报告。
 
 预演或答问用　`uv run --locked demo.py report`　[睇输出](demo-output.md#report)
 

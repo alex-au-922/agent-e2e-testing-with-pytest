@@ -1,36 +1,51 @@
+min_version = "2026.6.14"
+
 [tools]
 python = "3.14"
 uv = "0.9.2"
 
 [tasks.default]
-description = "Run the black-box suite and enforce complete application coverage"
+description = "Run the black-box suite and enforce complete production coverage"
 depends = ["test"]
 
-[tasks.doctor]
-description = "Check Python, uv and the local Docker engine"
-run = ["python --version", "uv --version", "docker version"]
-
 [tasks.init]
-description = "Install the locked app and test dependencies"
-run = "uv sync --locked"
+description = "Install locked production, testing, and source-checking dependencies"
+run = "uv sync --frozen"
 
 [tasks.check]
-description = "Check formatting, lint and strict Python types"
+description = "Check Python types, lint and formatting"
 run = [
-  "uv run --locked ruff check src tests demo.py stage.py",
-  "uv run --locked ruff format --check src tests demo.py stage.py",
-  "uv run --locked pyright",
+  "uv run --frozen ruff check src tests demo.py stage.py",
+  "uv run --frozen ruff format --check src tests demo.py stage.py",
+  "uv run --frozen pyright",
+]
+
+[tasks.format]
+description = "Format production and test Python source"
+run = [
+  "uv run --frozen ruff check --select I --fix src tests demo.py stage.py",
+  "uv run --frozen ruff format src tests demo.py stage.py",
 ]
 
 [tasks.test]
-description = "Run pytest, collect Lambda coverage and write HTML and JSON reports"
-run = [
-  "uv run --locked pytest",
-  "uv run --locked coverage combine",
-  "uv run --locked coverage html --fail-under=0",
-  "uv run --locked coverage json --fail-under=0",
-  "uv run --locked coverage report",
-]
+description = "Run Floci bookings, combine Lambda coverage and require 100% for the full suite"
+run = '''
+#!/bin/sh
+set -eu
+uv run --frozen pytest "$@"
+uv run --frozen coverage combine
+uv run --frozen coverage html --fail-under=0
+uv run --frozen coverage json --fail-under=0
+if [ "$#" -eq 0 ]; then
+    uv run --frozen coverage report
+else
+    uv run --frozen coverage report --fail-under=0
+fi
+'''
+
+[tasks.doctor]
+description = "Check Python, dependencies and Docker"
+run = ["python --version", "uv --version", "docker version"]
 
 [tasks.demo]
 description = "Rehearse the seven live scenes"

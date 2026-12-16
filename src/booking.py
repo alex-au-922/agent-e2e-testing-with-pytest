@@ -8,25 +8,25 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class BookingStore:
-    client: DynamoDBClient
-    table: str
+    client: "DynamoDBClient"
+    table_name: str
 
-    def reserve(self, operation_id: str) -> str:
-        key = {"pk": {"S": f"booking#{operation_id}"}}
+    def reserve(self, confirmation_id: str) -> str:
+        key = {"pk": {"S": f"booking#{confirmation_id}"}}
         booking_id = str(uuid4())
         try:
             self.client.transact_write_items(
                 TransactItems=[
                     {
                         "Put": {
-                            "TableName": self.table,
+                            "TableName": self.table_name,
                             "Item": {**key, "booking_id": {"S": booking_id}},
                             "ConditionExpression": "attribute_not_exists(pk)",
                         },
                     },
                     {
                         "Update": {
-                            "TableName": self.table,
+                            "TableName": self.table_name,
                             "Key": {"pk": {"S": "capacity"}},
                             "UpdateExpression": "SET remaining = remaining - :one",
                             "ConditionExpression": "remaining >= :one",
@@ -37,7 +37,7 @@ class BookingStore:
             )
         except self.client.exceptions.TransactionCanceledException as exc:
             saved = self.client.get_item(
-                TableName=self.table, Key=key, ConsistentRead=True
+                TableName=self.table_name, Key=key, ConsistentRead=True
             )
             if "Item" not in saved:
                 raise

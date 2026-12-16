@@ -44,7 +44,7 @@ uv run --locked --offline demo.py fix
 ## 跟住一份报名表睇代码
 
 1. [测试](tests/test_booking.py) 经 Lambda Invoke 交一份已确认嘅申请。测试用另一条连接直查 DynamoDB。呢度验 API 到名单，冇模拟手机画面或者实体闸机。
-2. [入口](src/handler.py) 用 Pydantic 验证申请。[Settings](src/settings.py) 从部署环境读表名同模型名。测试用嘅地址喺 [创建 Lambda](tests/fixtures/lambdas.py) 嗰阵传入。
+2. [入口](src/handler.py) 跟香港站一样用 Lambda Powertools 嘅 `@event_parser` 验 [BookingRequest](src/models.py)，确认号同提示都唔可以留空。[Settings](src/settings.py) 从部署环境读表名同模型名。测试用嘅地址喺 [创建 Lambda](tests/fixtures/lambdas.py) 嗰阵传入。
 3. [BookingAgent](src/agent.py) 将自己嘅 `reserve` 方法交畀 Strands。模型可以提议用工具，确认号由已验证嘅请求提供。超时后最多再试一次，冇攞到真实编号就唔会派飞。
 4. [BookingStore](src/booking.py) 将登记同扣位放喺一次 DynamoDB 事务。确认号未登记过、有空位，先至一齐写。重复申请就读返第一次嗰个号。
 5. [OpenResty](tests/fixtures/proxy.py) 喺本机代理 HTTP。[超时测试](tests/test_recovery.py) 直接写 Lua，拣第一次写入前定写入后等 4 秒。工具只等 2 秒，SDK 唔自动重试。
@@ -53,7 +53,9 @@ uv run --locked --offline demo.py fix
 
 ## 全套测试同报告
 
-装咗 mise 可以跟香港站一样行 `mise run doctor`、`mise run init`、`mise run check`、`mise run`。如果用 uv，准备好环境之后就行下面几步。
+装咗 mise 可以跟香港站一样行 `mise run doctor`、`mise run init`、`mise run check`、`mise run`。想单独跑正常报名同满额，就用 `mise run test -- -q -k "test_one_confirmation_takes_one_seat or test_sold_out"`。只拣部分测试会照出覆盖报告，完整嘅 100% 检查用 `mise run`。整理格式用 `mise run format`。
+
+如果用 uv，准备好环境之后就行下面几步。
 
 ```sh
 uv run --locked ruff check src tests demo.py stage.py
@@ -62,7 +64,7 @@ uv run --locked pyright
 uv run --locked --offline demo.py report
 ```
 
-[14 个测试](tests/README.md) 里面，13 个经 Lambda，1 个单独问模型。预演量度到 `src` 91/91 条语句、8/8 个分支结果。`mise run` 生成 `output/htmlcov/index.html` 同 `output/coverage.json`，`demo.py report` 另存 `output/htmlcov/report/index.html`。打开 `src/booking.py`，点 `return original_id` 隔篱嘅 `3 ctx` 睇边三条测试行过。
+[14 个测试](tests/README.md) 里面，13 个经 Lambda，1 个单独问模型。预演量度到 `src` 101/101 条语句、8/8 个分支结果。`mise run` 生成 `output/htmlcov/index.html` 同 `output/coverage.json`，`demo.py report` 另存 `output/htmlcov/report/index.html`。打开 `src/booking.py`，点 `return original_id` 隔篱嘅 `3 ctx` 睇边三条测试行过。
 
 [改错派飞编号](presentation/demo-output.md#wrong)之后，一样 100% 覆盖率，但有 3 个测试唔过。[改内部方法名](presentation/demo-output.md#refactor)之后，14 个测试一行都冇改，全部过晒。覆盖率帮你揾漏咗边段，断言先验到用户收到张飞用唔用得。
 

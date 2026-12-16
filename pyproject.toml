@@ -1,26 +1,14 @@
 [project]
 name = "hkpug-agent-testing-demo"
 version = "0.1.0"
-description = "Exercise an agent's tool retries and recovery through the local Lambda Invoke API."
-requires-python = ">=3.14,<3.15"
+description = "Exercise a Strands booking agent through the Lambda Invoke API."
+requires-python = ">=3.10"
 dependencies = [
-    "boto3>=1.40",
-    "pydantic>=2",
+    "aws-lambda-powertools[parser]>=3,<4",
+    "boto3>=1.43,<2",
+    "pydantic>=2,<3",
     "pydantic-settings>=2,<3",
     "strands-agents==1.64.0",
-]
-
-[dependency-groups]
-runtime = ["coverage>=7.16,<8"]
-dev = [
-    { include-group = "runtime" },
-    "boto3-stubs[bedrock-runtime,dynamodb,lambda]",
-    "docker>=7.1,<8",
-    "pyright",
-    "pytest",
-    "ruff",
-    "testcontainers>=4.13,<5",
-    "types-docker>=7,<8",
 ]
 
 [tool.uv]
@@ -28,11 +16,17 @@ package = false
 
 [tool.pyright]
 typeCheckingMode = "strict"
+pythonVersion = "3.10"
 include = ["src", "tests", "demo.py", "stage.py"]
+
+[tool.ruff]
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
 addopts = "-ra --strict-markers --junitxml=output/junit.xml"
 
 [tool.coverage.run]
@@ -40,8 +34,8 @@ branch = true
 core = "sysmon"
 source = ["src"]
 data_file = "output/coverage/.coverage"
-parallel = true
 relative_files = true
+parallel = true
 context = "${COVERAGE_CONTEXT-}"
 
 [tool.coverage.paths]
@@ -60,8 +54,17 @@ show_contexts = true
 output = "output/coverage.json"
 show_contexts = true
 
-[tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
-
-[tool.ruff]
-target-version = "py314"
+[dependency-groups]
+dev = [
+    "boto3-stubs[bedrock-runtime,dynamodb,lambda]>=1.43,<2",
+    "coverage>=7.16.2,<8",
+    "docker>=7.1,<8",
+    "pyright>=1.1.411,<2",
+    "pytest>=8,<10",
+    "ruff>=0.17,<1",
+    "testcontainers>=4.13,<5",
+    "types-docker>=7,<8",
+]
+runtime = [
+    "coverage>=7.16.2,<8",
+]
