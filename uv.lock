@@ -67,6 +67,9 @@ bedrock-runtime = [
 dynamodb = [
     { name = "mypy-boto3-dynamodb" },
 ]
+lambda = [
+    { name = "mypy-boto3-lambda" },
+]
 
 [[package]]
 name = "botocore"
@@ -365,12 +368,17 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "boto3-stubs", extra = ["bedrock-runtime", "dynamodb"] },
+    { name = "boto3-stubs", extra = ["bedrock-runtime", "dynamodb", "lambda"] },
     { name = "coverage" },
+    { name = "docker" },
     { name = "pyright" },
     { name = "pytest" },
     { name = "ruff" },
     { name = "testcontainers" },
+    { name = "types-docker" },
+]
+runtime = [
+    { name = "coverage" },
 ]
 
 [package.metadata]
@@ -382,13 +390,16 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "boto3-stubs", extras = ["bedrock-runtime", "dynamodb"] },
-    { name = "coverage", specifier = ">=7.14,<8" },
+    { name = "boto3-stubs", extras = ["bedrock-runtime", "dynamodb", "lambda"] },
+    { name = "coverage", specifier = ">=7.16,<8" },
+    { name = "docker", specifier = ">=7.1,<8" },
     { name = "pyright" },
     { name = "pytest" },
     { name = "ruff" },
     { name = "testcontainers", specifier = ">=4.13,<5" },
+    { name = "types-docker", specifier = ">=7,<8" },
 ]
+runtime = [{ name = "coverage", specifier = ">=7.16,<8" }]
 
 [[package]]
 name = "httpcore"
@@ -564,6 +575,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/f4/51/6bc879b0859f46d3beffd98e0e98946a305e00b59980a9f844aec592f88e/mypy_boto3_dynamodb-1.44.0.tar.gz", hash = "sha256:3fd6198fa9eb698919c1cb666b3a9f314d2b6f2258c3921a84a2bef3d47f2dd9", size = 52899, upload-time = "2026-11-10T21:52:03.894Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c3/f9/a139e76e4d5acbceaf9294c40a2f1d39fefc1a8f1a83e0ac5d11a97b7b95/mypy_boto3_dynamodb-1.44.0-py3-none-any.whl", hash = "sha256:a9b2052552e9c9c0c0a1db7306628552d6f289e8772bb4d324e522d19255c4c9", size = 63500, upload-time = "2026-11-10T21:52:00.192Z" },
+]
+
+[[package]]
+name = "mypy-boto3-lambda"
+version = "1.44.22"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/92/0f/a67dcc2516b6573a477f9a95eab28e7b4dd545164315e2d05585b7b9c3b4/mypy_boto3_lambda-1.44.22.tar.gz", hash = "sha256:ac7600179df0504c116c4ad5c919be5a1b27c98f8094e1ca8178b63326d04794", size = 55726, upload-time = "2026-12-10T08:04:43.66Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4e/ed/2d87555f34e6159b7ffcfa4c564662138f90bd64c910dbd15d0ab7730b4a/mypy_boto3_lambda-1.44.22-py3-none-any.whl", hash = "sha256:4373ccfc649065ab3af490b3157eb2f97d52daa8383c4c224b9721dd35faedef", size = 64585, upload-time = "2026-12-10T08:04:40.281Z" },
 ]
 
 [[package]]
@@ -1028,6 +1048,19 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/ee/9f/c5201d42a484c061e528825fc8e2d565f5abd50a4ced6fb7d29c4ec99b2b/truststore-0.10.5.tar.gz", hash = "sha256:30d36967ccaded5cbb38d602c433f53600036c79d502f4533a49b60a03bbefcd", size = 28091, upload-time = "2026-10-12T22:27:31.808Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/51/e9/3a7820be2bb0fe53b6bc9c3be26d3d1158004e4c3ab953aa6840b955b1e9/truststore-0.10.5-py3-none-any.whl", hash = "sha256:9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c", size = 19017, upload-time = "2026-10-12T22:27:30.377Z" },
+]
+
+[[package]]
+name = "types-docker"
+version = "7.2.0.20261204"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "requests" },
+    { name = "urllib3" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ea/a0/d33b7a8ce99f5f116c5ae1d9213c76c7f83b666bfcaf3b041c37ba1e4db1/types_docker-7.2.0.20261204.tar.gz", hash = "sha256:01eb96ac8e7ae1572534a69347dceae339032117ebf23e68134c5007ac562cf3", size = 37556, upload-time = "2026-12-04T02:38:55.732Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ce/5d/86f5c6ab2bbe60bff818d444afb6ceee60af9f0f87e925895eb705634e33/types_docker-7.2.0.20261204-py3-none-any.whl", hash = "sha256:44b6b208b5bfaf28782bbe37db48634ab98e2ef49d1c6093ced50b23ae04e3f6", size = 51468, upload-time = "2026-12-04T02:38:54.539Z" },
 ]
 
 [[package]]

@@ -1,4 +1,3 @@
-import os
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 from uuid import uuid4
@@ -16,7 +15,6 @@ from strands.tools.executors import SequentialToolExecutor
 if TYPE_CHECKING:
     from mypy_boto3_dynamodb import DynamoDBClient
 
-CRASH_EXIT_CODE = 75
 BOOKING_INSTRUCTIONS = (
     "You handle confirmed event bookings. Use the reserve tool once to book the seat. "
     "If the tool returns outcome_unknown, try reserve once more. "
@@ -29,7 +27,7 @@ class BookingStore:
     client: DynamoDBClient
     table: str
 
-    def reserve(self, operation_id: str) -> tuple[str, bool]:
+    def reserve(self, operation_id: str) -> str:
         key = {"pk": {"S": f"booking#{operation_id}"}}
         booking_id = str(uuid4())
         try:
@@ -62,9 +60,9 @@ class BookingStore:
             original_id = saved["Item"]["booking_id"].get("S")
             if original_id is None:
                 raise ValueError("The stored booking ID is not a string.") from exc
-            return original_id, False
+            return original_id
 
-        return booking_id, True
+        return booking_id
 
 
 @dataclass(frozen=True)
@@ -79,8 +77,6 @@ def book(
     model: BedrockModel,
     confirmation_id: str,
     prompt: str,
-    *,
-    crash_after_commit: bool = False,
 ) -> BookingResult:
     tool_call_ids: list[str] = []
     receipt: str | None = None
@@ -107,18 +103,14 @@ def book(
         call_id = tool_context.tool_use["toolUseId"]
         tool_call_ids.append(call_id)
         try:
-            booking_id, created = store.reserve(confirmation_id)
+            booking_id = store.reserve(confirmation_id)
         except ReadTimeoutError:
             allow_turn = len(tool_call_ids) == 1
             return "outcome_unknown"
         except (ClientError, ValueError) as exc:
-            # Strands translates tool errors into messages. Preserve the cause for the CLI.
+            # Strands translates tool errors into messages. Preserve the cause for the Lambda caller.
             failure = exc
             raise
-
-        if created and crash_after_commit:
-            # Local crash drill: the transaction succeeded but the caller saw no receipt.
-            os._exit(CRASH_EXIT_CODE)
 
         receipt = booking_id
         return "booked"

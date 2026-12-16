@@ -1,7 +1,7 @@
 [project]
 name = "hkpug-agent-testing-demo"
 version = "0.1.0"
-description = "Exercise an agent's tool retries and recovery through its public CLI."
+description = "Exercise an agent's tool retries and recovery through the local Lambda Invoke API."
 requires-python = ">=3.14,<3.15"
 dependencies = [
     "boto3>=1.40",
@@ -10,13 +10,16 @@ dependencies = [
 ]
 
 [dependency-groups]
+runtime = ["coverage>=7.16,<8"]
 dev = [
-    "boto3-stubs[bedrock-runtime,dynamodb]",
-    "coverage>=7.14,<8",
+    { include-group = "runtime" },
+    "boto3-stubs[bedrock-runtime,dynamodb,lambda]",
+    "docker>=7.1,<8",
     "pyright",
     "pytest",
     "ruff",
     "testcontainers>=4.13,<5",
+    "types-docker>=7,<8",
 ]
 
 [tool.pyright]
@@ -31,7 +34,8 @@ pythonpath = ["."]
 branch = true
 source = ["agent_testing_demo"]
 parallel = true
-patch = ["_exit"]
+relative_files = true
+context = "${COVERAGE_CONTEXT-}"
 
 [tool.ruff]
 target-version = "py314"

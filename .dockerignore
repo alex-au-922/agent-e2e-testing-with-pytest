@@ -1,0 +1,7 @@
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!agent_testing_demo/
+!agent_testing_demo/*.py
+agent_testing_demo/__pycache__/

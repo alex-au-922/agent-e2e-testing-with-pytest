@@ -5,14 +5,19 @@ import shlex
 import shutil
 import subprocess
 import sys
+from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import docker
 from coverage import Coverage
+
+from tests.lambda_image import build_image
 
 ROOT = Path(__file__).resolve().parent
 AFTER = "test_retry_reserves_one_seat[timeout-after-commit]"
-RECOVERY = "test_fresh_process_recovers_booking_after_commit"
+RECOVERY = "test_fresh_lambda_recovers_booking_after_commit"
+REPEATED = "test_two_lambdas_submit_the_same_confirmation"
 CASES = {
     "book": "test_one_confirmation_takes_one_seat",
     "model": "test_model_requests_tool_without_writing",
@@ -21,7 +26,7 @@ CASES = {
     "fix": AFTER,
     "timeouts": "test_retry_reserves_one_seat",
     "restart": RECOVERY,
-    "race": "test_two_people_compete or test_two_processes_submit",
+    "race": f"test_two_people_compete or {REPEATED}",
 }
 
 
@@ -40,13 +45,14 @@ def variant(destination: Path, name: str) -> None:
             destination / folder,
             ignore=shutil.ignore_patterns("__pycache__"),
         )
-    shutil.copyfile(ROOT / "pyproject.toml", destination / "pyproject.toml")
+    for name_of_file in ("pyproject.toml", "uv.lock", "Dockerfile", ".dockerignore"):
+        shutil.copyfile(ROOT / name_of_file, destination / name_of_file)
     source = destination / "agent_testing_demo" / "booking.py"
     text = source.read_text(encoding="utf-8")
     if name == "bug":
         changes = [("store.reserve(confirmation_id)", "store.reserve(call_id)")]
     elif name == "wrong":
-        changes = [("return original_id, False", "return booking_id, False")]
+        changes = [("return original_id", "return booking_id")]
     else:
         changes = [
             ("def reserve(self,", "def reserve_seat(self,"),
@@ -66,7 +72,7 @@ def wrong_receipt() -> None:
         scratch = Path(directory)
         variant(scratch, "wrong")
         try:
-            run("coverage", "run", "-m", "pytest", "-q", "--tb=short", cwd=scratch)
+            run("pytest", "-q", "--tb=short", cwd=scratch)
         finally:
             run("coverage", "combine", "-q", cwd=scratch)
             run("coverage", "report", "-m", cwd=scratch)
@@ -91,28 +97,36 @@ def report(scenario: str) -> None:
     report_file = ROOT / target / "index.html"
     print(f"报告  {report_file.as_uri()}", flush=True)
 
-    # Verify the name on the actual crash line, even when the source moves.
+    # Verify the line that gives a previous receipt back, even when the source moves.
     coverage = Coverage(
         config_file=str(ROOT / "pyproject.toml"), data_file=str(ROOT / ".coverage")
     )
     coverage.load()
     source = ROOT / "agent_testing_demo" / "booking.py"
-    (crash_line,) = [
+    (receipt_line,) = [
         n
         for n, text in enumerate(source.read_text().splitlines(), 1)
-        if text.strip() == "os._exit(CRASH_EXIT_CODE)"
+        if text.strip() == "return original_id"
     ]
-    contexts = coverage.get_data().contexts_by_lineno(str(source)).get(crash_line, [])
+    contexts = (
+        coverage.get_data()
+        .contexts_by_lineno(source.relative_to(ROOT).as_posix())
+        .get(receipt_line, [])
+    )
     if scenario == "gap":
         missing = coverage.analysis2(str(source))[3]
-        if crash_line not in missing or contexts:
-            raise RuntimeError(f"Expected a gap at booking.py:{crash_line}")
-        print(f"未跑到  booking.py 第 {crash_line} 行  写入后立即退出", flush=True)
+        if receipt_line not in missing or contexts:
+            raise RuntimeError(f"Expected a gap at booking.py:{receipt_line}")
+        print(f"未跑到  booking.py 第 {receipt_line} 行  拎返原本嘅编号", flush=True)
         return
-    node_id = f"tests/test_booking.py::{RECOVERY}"
-    if node_id not in contexts:
-        raise RuntimeError(f"Missing {node_id} at booking.py:{crash_line}")
-    print(f"booking.py 第 {crash_line} 行  ←  {RECOVERY}", flush=True)
+    expected = {RECOVERY} if scenario == "restart" else {AFTER, RECOVERY, REPEATED}
+    if set(contexts) != {f"tests/test_booking.py::{name}" for name in expected}:
+        raise RuntimeError(
+            f"Unexpected contexts at booking.py:{receipt_line}: {contexts}"
+        )
+    print(f"booking.py 第 {receipt_line} 行  |  {len(contexts)} ctx", flush=True)
+    for node_id in sorted(contexts):
+        print(f"  ←  {node_id.split('::')[-1]}", flush=True)
 
 
 def main() -> None:
@@ -122,7 +136,15 @@ def main() -> None:
     )
     scene: str = parser.parse_args().scene
     if scene == "prepare":
-        print("准备本机模型、Floci 同 OpenResty。第一次需要联网下载。", flush=True)
+        print(
+            "准备报名 Lambda、Floci、本机模型同 OpenResty。第一次要联网。", flush=True
+        )
+        with closing(docker.from_env()) as client:
+            print("报名 Lambda", build_image(client), flush=True)
+            for name in ("bug", "wrong", "refactor"):
+                with TemporaryDirectory(prefix="lambda-") as folder:
+                    variant(Path(folder), name)
+                    print(name, build_image(client, Path(folder)), flush=True)
         checks = " or ".join(CASES[name] for name in ("model", "book", "fix"))
         run("pytest", "-q", "-s", "--tb=short", "-k", checks)
         print("准备好。台上跑 uv run --locked --offline stage.py")
@@ -133,9 +155,14 @@ def main() -> None:
     if scene in ("gap", "restart", "report"):
         run("coverage", "erase")
     if scene == "gap":
-        run("coverage", "run", "-m", "pytest", "-q", "-k", f"not {RECOVERY}")
+        run(
+            "pytest",
+            "-q",
+            "-k",
+            f"not ({RECOVERY} or {AFTER} or {REPEATED})",
+        )
     elif scene == "report":
-        run("coverage", "run", "-m", "pytest", "-q")
+        run("pytest", "-q")
     elif scene == "refactor":
         with TemporaryDirectory(prefix="rename-") as directory:
             scratch = Path(directory)
