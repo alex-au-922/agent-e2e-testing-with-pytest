@@ -1,4 +1,4 @@
-"""Run seven live demos in order, or use --all for all twelve experiments."""
+"""Run six live demos in order, or use --all for all twelve experiments."""
 
 import argparse
 import re
@@ -17,16 +17,21 @@ SCENES = {
     "fix": (34, "助手用返同一份表嘅确认号，再交一次会唔会扣多咗个位？"),
     "report": (35, "14 个测试全部通过，代码覆盖率有 100%，计咗边啲代码？"),
     "wrong": (38, "小林只报咗一次名，仲有 9 个位。点解佢有门票都入唔到场？"),
-    "race": (46, "两个人争最后一个位，同一份表交两次，边种情况会收到两个成功回复？"),
-    "refactor": (48, "报名程式入面改咗个函数名，原本嗰 14 个测试使唔使改？"),
+    "race": (None, "两个人争最后一个位，同一份表交两次，边种情况会收到两个成功回复？"),
+    "refactor": (40, "报名程式入面改咗个函数名，原本嗰 14 个测试使唔使改？"),
 }
-LIVE: tuple[str, ...] = ("book", "model", "restart", "bug", "fix", "wrong", "race")
+LIVE: tuple[str, ...] = ("book", "model", "restart", "bug", "fix", "wrong")
 ROOT = Path(__file__).resolve().parent
 
 
+def location(scene: str) -> str:
+    page, _ = SCENES[scene]
+    return f"第 {page} 页" if page is not None else "单独练习"
+
+
 def play(scene: str) -> None:
-    page, question = SCENES[scene]
-    print(f"\n第 {page} 页    {question}", flush=True)
+    _, question = SCENES[scene]
+    print(f"\n{location(scene)}    {question}", flush=True)
     print(f"净係跑呢段    uv run --locked demo.py {scene}", flush=True)
     # Reuse the interpreter already selected by uv. Stream pytest live.
     output: list[str] = []
@@ -71,7 +76,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--start", choices=SCENES, default="book")
     parser.add_argument(
-        "--all", action="store_true", help="Include the five optional scenes."
+        "--all", action="store_true", help="Include the six optional scenes."
     )
     args = parser.parse_args()
     names = list(SCENES)
@@ -79,13 +84,13 @@ def main() -> None:
     print("完整演示" if args.all else "广州现场", " · ".join(order))
     next_name: str | None = args.start
     while next_name is not None:
-        page, question = SCENES[next_name]
+        _, question = SCENES[next_name]
         part = (
             f"{order.index(next_name) + 1}/{len(order)}"
             if next_name in order
             else "备查"
         )
-        print(f"\n下一段  {part}  {next_name}  {question}  （第 {page} 页）")
+        print(f"\n下一段  {part}  {next_name}  {question}  （{location(next_name)}）")
         try:
             selection = input(
                 "按 Enter 跑呢段，打段名可以跳去嗰段，打 q 退出  > "

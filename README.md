@@ -10,7 +10,7 @@
 
 AWS Community Day 广州 · Alex Au · Hong Kong Python User Group
 
-[PowerPoint](presentation/agent-e2e-guangzhou.pptx) · [逐页讲稿](presentation/notes.md) · [上台提示](PRESENTER.md) · [本机实跑结果](presentation/demo-output.md) · [测试点写](tests/README.md) · [图标来源](presentation/NOTICE.md)
+[PowerPoint](presentation/agent-e2e-guangzhou.pptx) · [逐页讲稿](presentation/notes.md) · [上台提示](PRESENTER.md) · [本机实跑结果](presentation/demo-output.md) · [测试点写](tests/README.md) · [换语言点样量覆盖率](presentation/coverage.md) · [图标来源](presentation/NOTICE.md)
 
 ## 喺本机跑一次
 
@@ -68,8 +68,14 @@ uv run --locked --offline demo.py report
 
 [14 个测试](tests/README.md) 里面，13 个经 Lambda，1 个单独问模型。预演量度到 `src` 101/101 条语句、8/8 个分支结果。`mise run` 生成 `output/htmlcov/index.html` 同 `output/coverage.json`，`demo.py report` 另存 `output/htmlcov/report/index.html`。打开 `src/booking.py`，撳 `return original_id` 旁边嘅 `3 ctx`，就见到边 3 个测试行过呢行。
 
+**点解我觉得由第一日就以 100% 做目标咁抵？** 改完都要试，同一轮顺手记低漏咗边度。试吓[唔跑嗰 3 个重交嘅测试](presentation/demo-output.md#gap)，其余 11 个全部通过，覆盖率有 98.17%。打开报告，红色嗰行偏偏就係 `return original_id`。原来小林交完表收唔到回复，助手再交嗰阵会攞到咩编号，根本未试过。趁仲记得点解咁写就补返，下次再改，直接跑返同一套。
+
 [改错咗派编号嗰行](presentation/demo-output.md#wrong)，覆盖率仲係 100%。14 个测试里面，11 个通过、3 个失败。登记之后超时再交、换个 Lambda 再交、两边同时交，呢 3 个测试都要求同一份报名表攞返同一个报名编号。助手派咗新编号，名单上面仲係旧嗰个，所以门口对唔上。
 
 [净係改个方法名](presentation/demo-output.md#refactor)，14 个测试一行都冇改，全部通过。报名接口冇变，小林收到嘅编号同名单又对得上，测试就照旧用得。
 
 呢次用本机接口、指定模型同几句固定问法。正式环境嘅身份权限、网络、成本、响应时间、模型表现同高峰负载，要另外验证。
+
+## 听日个后端唔用 Python，仲试唔试得？
+
+照旧交表、查名单、对编号。只要接口同资料格式冇变，pytest 就可以用返嗰几句检查。开服务同收覆盖率要配合返个后端。Go 同 Rust 编译时开，JavaScript（Node.js）同 Java 可以启动时开。[第 41–42 页嘅实跑方法](presentation/coverage.md)有两个细例子，编译一次，直接跑执行档就攞到记录。现场用 Python 3.14 跑整套 Lambda 示范，唔使装其他语言。
