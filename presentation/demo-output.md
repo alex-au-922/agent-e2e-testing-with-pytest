@@ -8,7 +8,7 @@
 
 ## book
 
-**第 11 页**　睇唔到里面嘅代码，点验收张飞？
+**第 11 页**　人手试一次报名，点写成 pytest 测试？
 
 `uv run --locked demo.py book`
 
