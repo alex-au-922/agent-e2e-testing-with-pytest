@@ -50,7 +50,11 @@ def lambda_image(
     )
     for name in ("pyproject.toml", "uv.lock"):
         shutil.copy(ROOT / name, build_dir / name)
-    with DockerImage(build_dir, tag=f"booking-lambdas:{session_id}") as image:
+    with DockerImage(
+        build_dir,
+        tag=f"booking-lambdas:{session_id}",
+        labels={"pytest.session": session_id},
+    ) as image:
         yield str(image)
 
 

@@ -60,7 +60,11 @@ def fault_proxy_image(
             }
         """)
     )
-    with DockerImage(build_dir, tag=f"booking-fault-proxy:{session_id}") as image:
+    with DockerImage(
+        build_dir,
+        tag=f"booking-fault-proxy:{session_id}",
+        labels={"pytest.session": session_id},
+    ) as image:
         yield str(image)
 
 

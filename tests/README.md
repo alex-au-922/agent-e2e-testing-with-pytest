@@ -17,6 +17,8 @@
 
 每个 fixture 自己开资源、交出值、负责收尾。测试直接用值，无需手动管理部署对象。写故障嘅测试会先改自己嗰份 Lua，重启自己个代理，等 `/health` 回 200 先交表。用完就删，唔会影响下一条。
 
+Docker 可以将两个 tag 指向同一个镜像 ID，Testcontainers 收尾时按 ID 删除镜像。构建 Lambda 同 OpenResty 嗰阵加上 `pytest.session` 标签，每轮就有独立嘅镜像 ID。喺两份仓库同时跑 `uv run --locked demo.py report` 同 `uv run --locked demo.py prepare`，先跑完嗰边清理完，另一边都应该可以继续跑完。
+
 ## 14 条测试分别验乜？
 
 | 档案 | 数目 | 如果做错会见到乜 |
