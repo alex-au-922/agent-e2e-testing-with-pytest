@@ -50,7 +50,7 @@ def test_two_people_compete_for_last_seat(
         "pk": {"S": f"booking#{winner}"},
         "booking_id": {"S": receipt["booking_id"]},
     } in items
-    print("最后 1 个名额  |  2 人申请  |  1 人成功  |  1 人被拒  |  空位 0")
+    print("两个人争最后一个位  |  1 个报到名，另一个冇位  |  满额")
 
 
 @pytest.mark.parametrize("function_count", [2], ids=["two-lambdas"])
@@ -83,4 +83,4 @@ def test_two_lambdas_submit_the_same_confirmation(
     assert first["booking_id"] == second["booking_id"]
     assert {"pk": {"S": "capacity"}, "remaining": {"N": "9"}} in items
     assert booking_ids == [first["booking_id"]]
-    print("同一次确认  |  2 个 Lambda  |  同一个编号  |  报名 1 笔  |  空位 9")
+    print("同一份表交两次  |  两边都收到同一个编号  |  只登记咗一次  |  仲有 9 个位")

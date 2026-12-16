@@ -93,10 +93,10 @@ def test_retry_reserves_one_seat(
     first_write = re.search(rb"timeout-after-commit: saved ([a-f0-9-]+)", log)
     if fault == "timeout-after-commit":
         assert first_write is not None
-        print(f"首次写入  {first_write[1].decode()}  |  回执被延迟")
+        print(f"第一次登记嘅编号  {first_write[1].decode()}  |  回复迟咗")
     else:
         assert b"first write held at OpenResty" in log
-        print("首次请求被拦住，尚未写入")
+        print("第一次交表畀 OpenResty 拦住咗，名单仲係空嘅")
 
     # Count the actual bookings and seats directly in DynamoDB.
     items = dynamodb_client.scan(TableName=bookings_table, ConsistentRead=True)["Items"]
@@ -104,7 +104,7 @@ def test_retry_reserves_one_seat(
     assert "N" in capacity
     remaining = int(capacity["N"])
     booking_ids = [row["booking_id"].get("S") for row in items if "booking_id" in row]
-    print(f"重试回执  {result['booking_id']}")
+    print(f"再交表收到嘅编号  {result['booking_id']}")
     print(
         f"确认 1 次  |  工具执行 {result['tool_calls']} 次  |  "
         f"名单 {len(booking_ids)} 笔  |  剩 {remaining} 个位"
@@ -191,7 +191,7 @@ def test_fresh_lambda_recovers_booking_after_commit(
         f"io.floci.resource-id={first.rsplit(':', 1)[-1]}",
     ]
     (old,) = docker_client.containers.list(filters={"label": labels})
-    print(f"容器 {old.short_id}  |  丢弃回执  |  查表  {original_id}")
+    print(f"容器 {old.short_id}  |  唔睇第一次回复  |  名单上嘅编号  {original_id}")
 
     # Resubmit to a different container that has no memory of the first call.
     response = lambda_client.invoke(FunctionName=second, Payload=json.dumps(event))
@@ -203,7 +203,9 @@ def test_fresh_lambda_recovers_booking_after_commit(
     ]
     (new,) = docker_client.containers.list(filters={"label": labels})
     assert old.id != new.id
-    print(f"容器 {new.short_id}  |  再交一次  |  回执  {recovered['booking_id']}")
+    print(
+        f"容器 {new.short_id}  |  再交同一份表  |  收到嘅编号  {recovered['booking_id']}"
+    )
 
     # Neither the receipt nor the number of seats may change.
     assert recovered["booking_id"] == original_id
@@ -211,4 +213,4 @@ def test_fresh_lambda_recovers_booking_after_commit(
     booking_ids = [row["booking_id"].get("S") for row in items if "booking_id" in row]
     assert {"pk": {"S": "capacity"}, "remaining": {"N": "9"}} in items
     assert booking_ids == [original_id]
-    print("换容器前后  |  报名 1 笔  |  空位 9  |  编号一致")
+    print("换咗容器，编号冇变  |  小林只报咗一次名  |  仲有 9 个位")

@@ -7,18 +7,18 @@ import sys
 from pathlib import Path
 
 SCENES = {
-    "book": (11, "由报名入口试一次。回执同名单嘅编号对唔对得上？"),
-    "words": (17, "Floci 净系回固定文字，个助手会唔会派飞？"),
-    "model": (17, "Qwen 要求交表，张名单就一定有小林？"),
-    "gap": (24, "抽起三条重复交表嘅测试，边行代码冇人试过？"),
-    "restart": (25, "唔睇第一次嘅回执，换个 Lambda 再交。拎唔拎得返原本个编号？"),
-    "timeouts": (30, "写入之前同之后超时，重试要做嘅嘢有咩分别？"),
-    "bug": (31, "客户只确认过一次。叫助手再试，会唔会扣多一个位？"),
-    "fix": (34, "用返同一个确认号。试两次，最后扣咗几个位？"),
-    "report": (35, "14 个测试跑完，100% 计紧边啲代码？"),
-    "wrong": (38, "名单得一笔，仲有 9 位。点解小林张飞喺门口对唔到号？"),
-    "race": (46, "两个人争最后一位，同一个人交两次表，有咩分别？"),
-    "refactor": (48, "改咗里面个方法名，原本 14 个测试要改几多？"),
+    "book": (11, "帮小林报一次名，佢收到嘅报名编号喺名单搵唔搵到？"),
+    "words": (17, "Floci 净係回咗句说话，助手会唔会当咗小林报名成功？"),
+    "model": (17, "Qwen 话要帮小林留位，咁就报咗名？"),
+    "gap": (24, "今次唔跑重复交表嗰 3 个测试。剩低嗰 11 个有冇试过攞返原本个编号？"),
+    "restart": (25, "第一次报咗名但收唔到回复，换个 Lambda 再交，个报名编号会唔会变？"),
+    "timeouts": (30, "登记之前同登记之后先至超时，助手再交一次，最后各扣咗几个位？"),
+    "bug": (31, "小林只撳过一次确认。助手等唔到回复，再交表会唔会扣多咗个位？"),
+    "fix": (34, "助手用返同一份表嘅确认号，再交一次会唔会扣多咗个位？"),
+    "report": (35, "14 个测试全部通过，代码覆盖率有 100%，计咗边啲代码？"),
+    "wrong": (38, "小林只报咗一次名，仲有 9 个位。点解佢有门票都入唔到场？"),
+    "race": (46, "两个人争最后一个位，同一份表交两次，边种情况会收到两个成功回复？"),
+    "refactor": (48, "报名程式入面改咗个函数名，原本嗰 14 个测试使唔使改？"),
 }
 LIVE: tuple[str, ...] = ("book", "model", "restart", "bug", "fix", "wrong", "race")
 ROOT = Path(__file__).resolve().parent
@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent
 def play(scene: str) -> None:
     page, question = SCENES[scene]
     print(f"\n第 {page} 页    {question}", flush=True)
-    print(f"单独跑呢段    uv run --locked demo.py {scene}", flush=True)
+    print(f"净係跑呢段    uv run --locked demo.py {scene}", flush=True)
     # Reuse the interpreter already selected by uv. Stream pytest live.
     output: list[str] = []
     with subprocess.Popen(
@@ -40,10 +40,10 @@ def play(scene: str) -> None:
     expected = 1 if scene in ("bug", "wrong") else 0
     if process.returncode != expected:
         raise SystemExit(
-            f"{scene} 嘅退出码系 {process.returncode}，预期系 {expected}。睇返上面嘅输出。"
+            f"{scene} 嘅退出码係 {process.returncode}，预期係 {expected}。睇返上面嘅输出。"
         )
     if scene == "bug" and not any("assert 8 == 9" in line for line in output):
-        raise SystemExit("今次冇见到多扣一个位。睇返上面，查清楚点解唔过。")
+        raise SystemExit("今次冇重现扣多一个位嘅情况。睇返上面嘅错误信息。")
     if scene == "wrong":
         log = "".join(output)
         mismatch = re.search(
@@ -55,12 +55,16 @@ def play(scene: str) -> None:
             and "3 failed, 11 passed" in log
             and any(line.startswith("TOTAL") and "100.00%" in line for line in output)
         ):
-            raise SystemExit("睇返出错原因、名单同回执编号，仲有覆盖率。")
-        print("\n名单 1 笔，剩 9 位。两个编号对唔上。")
-        print(f"名单编号  {mismatch[1]}")
-        print(f"回执编号  {mismatch[2]}")
+            raise SystemExit("结果同预期唔一样。请对返失败嘅测试、报名编号同覆盖率。")
+        print("\n小林只报咗一次名，仲有 9 个位。但佢收到嘅编号同名单对唔上。")
+        print(f"名单记低嘅编号  {mismatch[1]}")
+        print(f"小林收到嘅编号  {mismatch[2]}")
+        print("代码覆盖率 100%  |  14 个测试入面，11 个通过，3 个失败。")
+        print(
+            "失败嗰 3 个都试过交同一份表两次。超时再交、换个 Lambda 再交、两边同时交。"
+        )
     if expected:
-        print("今次特登改错一行，pytest 捉到个错。")
+        print("今次我特登改错一行，pytest 捉到个错。")
 
 
 def main() -> None:
@@ -83,7 +87,9 @@ def main() -> None:
         )
         print(f"\n下一段  {part}  {next_name}  {question}  （第 {page} 页）")
         try:
-            selection = input("按 Enter 跑呢段，打名跳去另一段，q 退出  > ").strip()
+            selection = input(
+                "按 Enter 跑呢段，打段名可以跳去嗰段，打 q 退出  > "
+            ).strip()
         except EOFError:
             return
         if selection == "q":

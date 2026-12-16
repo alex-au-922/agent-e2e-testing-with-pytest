@@ -117,7 +117,9 @@ def report(scenario: str) -> None:
         missing = coverage.analysis2(str(source))[3]
         if receipt_line not in missing or contexts:
             raise RuntimeError(f"Expected a gap at booking.py:{receipt_line}")
-        print(f"未跑到  booking.py 第 {receipt_line} 行  拎返原本嘅编号", flush=True)
+        print(
+            f"未跑到  booking.py 第 {receipt_line} 行  攞返原本个报名编号", flush=True
+        )
         return
     expected = {
         "restart": {RECOVERY},

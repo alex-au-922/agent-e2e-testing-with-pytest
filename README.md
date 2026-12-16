@@ -1,10 +1,12 @@
 # 用 AI 写代码，还是要测端到端
 
-**AI 一日改五版，唔通你要人手验五次？**
+**AI 一日帮我改五次，唔通我又要人手试五次？**
 
-假设你喺客户现场一脚踢，倾需求、改系统、验收都系你。小林报一个位，手机话成功。门口验飞，对唔到个编号。你会叫佢再报一次，定先查张名单？
+个客问我「你哋成 team 有几多人㗎？」写 code 嗰个、负责 deploy 嗰个、做 testing 嗰个，全部都係我一个人。做 FDE 好多时要一脚踢，想快啲知改完有冇整坏其他嘢，就由平时人手点试开始。
 
-人手会点试，pytest 就照住做。由报名入口交表，攞回执，再用主办方身份独立查名单。**小林确认 1 次，名单得 1 笔，10 个位剩 9 个，张飞同名单嘅编号要一样。** 改咗程序入面个方法名，呢几步都唔使改。用 AI 写普通应用，一样可以用呢套做法。
+假设小林手机有张电子门票，门口职员喺名单搵唔到上面个编号。叫佢报多次得唔得？万一佢已经报咗名，会唔会用多一个位？
+
+我会先扮小林报一个位，再扮主办方查名单。**原本 10 个位，应该剩返 9 个。名单得一笔报名，编号仲要同小林收到嗰个一样。** 将呢几步写成 pytest 测试，以后改几多次都可以再试。就算用 AI 写嘅係普通网站，都可以咁样验收。
 
 AWS Community Day 广州 · Alex Au · Hong Kong Python User Group
 
@@ -12,7 +14,7 @@ AWS Community Day 广州 · Alex Au · Hong Kong Python User Group
 
 ## 喺本机跑一次
 
-先启动本机 Docker，装好 [uv](https://docs.astral.sh/uv/)。仓库暂时私有，获授权先可以 clone。已有副本就入项目目录行 `git pull --ff-only`。
+先启动本机 Docker，装好 [uv](https://docs.astral.sh/uv/)。呢个 repo 暂时未公开，要有权限先可以 clone。已有副本就入项目目录行 `git pull --ff-only`。
 
 ```sh
 git clone https://github.com/alex-au-922/agent-e2e-testing-with-pytest.git
@@ -36,8 +38,8 @@ uv run --locked --offline demo.py fix
 | 跑边段 | 点解要睇 | 应该见到 |
 | --- | --- | --- |
 | [book](presentation/demo-output.md#book) | 正常交一次表 | 名单 1 笔，剩 9 位，编号对得上 |
-| [bug](presentation/demo-output.md#bug) | 写完先超时，错版用每次都变嘅工具调用号认单 | 同一份申请扣咗两次，`assert 8 == 9`，pytest 退出码为 1 |
-| [fix](presentation/demo-output.md#fix) | 同一条测试，用原本个确认号认单 | 工具行两次，名单 1 笔，剩 9 位，交返首次写入嘅编号 |
+| [bug](presentation/demo-output.md#bug) | 登记完先超时。助手再试嗰阵，错用咗每次都会变嘅工具调用编号 | 同一份表扣咗两个位，`assert 8 == 9`，pytest 退出码为 1 |
+| [fix](presentation/demo-output.md#fix) | 再跑同一个测试，改用报名表上面嘅确认号 | 工具执行两次，小林只报咗一次名，剩返 9 个位，编号同第一次登记嗰个一样 |
 
 `bug`、`wrong` 同 `refactor` 喺临时副本改一行或改名，唔会郁你个工作目录。单独跑 `bug` 同 `wrong` 会保留 pytest 嘅失败退出码。[台上模式](stage.py) 会检查失败原因，唔会将随便一个错误当示范成功。
 
@@ -45,7 +47,7 @@ uv run --locked --offline demo.py fix
 
 1. [测试](tests/test_booking.py) 经 Lambda Invoke 交一份已确认嘅申请。测试用另一条连接直查 DynamoDB。呢度验 API 到名单，冇模拟手机画面或者实体闸机。
 2. [入口](src/handler.py) 跟香港站一样用 Lambda Powertools 嘅 `@event_parser` 验 [BookingRequest](src/models.py)，确认号同提示都唔可以留空。[Settings](src/settings.py) 从部署环境读表名同模型名。测试用嘅地址喺 [创建 Lambda](tests/fixtures/lambdas.py) 嗰阵传入。
-3. [BookingAgent](src/agent.py) 将自己嘅 `reserve` 方法交畀 Strands。模型可以提议用工具，确认号由已验证嘅请求提供。超时后最多再试一次，冇攞到真实编号就唔会派飞。
+3. [BookingAgent](src/agent.py) 将自己嘅 `reserve` 方法交畀 Strands。模型可以提议用工具，确认号由已验证嘅请求提供。超时后最多再试一次，冇攞到报名编号就唔会话报名成功。
 4. [BookingStore](src/booking.py) 将登记同扣位放喺一次 DynamoDB 事务。确认号未登记过、有空位，先至一齐写。重复申请就读返第一次嗰个号。
 5. [OpenResty](tests/fixtures/proxy.py) 喺本机代理 HTTP。[超时测试](tests/test_recovery.py) 直接写 Lua，拣第一次写入前定写入后等 4 秒。工具只等 2 秒，SDK 唔自动重试。
 
@@ -64,8 +66,10 @@ uv run --locked pyright
 uv run --locked --offline demo.py report
 ```
 
-[14 个测试](tests/README.md) 里面，13 个经 Lambda，1 个单独问模型。预演量度到 `src` 101/101 条语句、8/8 个分支结果。`mise run` 生成 `output/htmlcov/index.html` 同 `output/coverage.json`，`demo.py report` 另存 `output/htmlcov/report/index.html`。打开 `src/booking.py`，点 `return original_id` 隔篱嘅 `3 ctx` 睇边三条测试行过。
+[14 个测试](tests/README.md) 里面，13 个经 Lambda，1 个单独问模型。预演量度到 `src` 101/101 条语句、8/8 个分支结果。`mise run` 生成 `output/htmlcov/index.html` 同 `output/coverage.json`，`demo.py report` 另存 `output/htmlcov/report/index.html`。打开 `src/booking.py`，撳 `return original_id` 旁边嘅 `3 ctx`，就见到边 3 个测试行过呢行。
 
-[改错派飞编号](presentation/demo-output.md#wrong)之后，一样 100% 覆盖率，但有 3 个测试唔过。[改内部方法名](presentation/demo-output.md#refactor)之后，14 个测试一行都冇改，全部过晒。覆盖率帮你揾漏咗边段，断言先验到用户收到张飞用唔用得。
+[改错咗派编号嗰行](presentation/demo-output.md#wrong)，覆盖率仲係 100%。14 个测试里面，11 个通过、3 个失败。登记之后超时再交、换个 Lambda 再交、两边同时交，呢 3 个测试都要求同一份报名表攞返同一个报名编号。助手派咗新编号，名单上面仲係旧嗰个，所以门口对唔上。
+
+[净係改个方法名](presentation/demo-output.md#refactor)，14 个测试一行都冇改，全部通过。报名接口冇变，小林收到嘅编号同名单又对得上，测试就照旧用得。
 
 呢次用本机接口、指定模型同几句固定问法。正式环境嘅身份权限、网络、成本、响应时间、模型表现同高峰负载，要另外验证。

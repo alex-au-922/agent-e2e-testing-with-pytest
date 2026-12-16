@@ -48,4 +48,4 @@ def test_text_only_reply_cannot_complete_booking(
     # No booking or seat deduction should appear in the list.
     items = dynamodb_client.scan(TableName=bookings_table, ConsistentRead=True)["Items"]
     assert items == [{"pk": {"S": "capacity"}, "remaining": {"N": "10"}}]
-    print("Floci 默认回复  |  冇执行工具  |  冇发回执  |  报名 0 笔  |  空位 10")
+    print("Floci 默认回复  |  冇执行工具  |  冇报名编号  |  冇人报名  |  仲有 10 个位")

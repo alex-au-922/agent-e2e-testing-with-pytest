@@ -1,6 +1,10 @@
+# 第 4 页电影截图
+
+《少林足球》（2001）入面，谢贤饰演强雄。原图来自[香港01 刊出嘅电影截图](https://global.hk01.com/开罐/60371759/谢贤离世-网民难忘-少林足球-迷因-赞四哥型到89岁-有边个得)。图片连原本电影字幕保留，红交叉同右边嘅 FDE 对白係投影片另加嘅。下文嘅 MIT 许可只适用于 Qwen 图标。
+
 # Qwen 图标
 
-PowerPoint 第 10 页用咗 [Lobe Icons 嘅 Qwen 图标](https://github.com/lobehub/lobe-icons/blob/master/packages/static-svg/icons/qwen-color.svg)。以下系[原许可](https://github.com/lobehub/lobe-icons/blob/master/LICENSE)。
+PowerPoint 第 10 页用咗 [Lobe Icons 嘅 Qwen 图标](https://github.com/lobehub/lobe-icons/blob/master/packages/static-svg/icons/qwen-color.svg)。以下係[原许可](https://github.com/lobehub/lobe-icons/blob/master/LICENSE)。
 
 MIT License
 

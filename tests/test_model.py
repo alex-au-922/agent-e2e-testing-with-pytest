@@ -46,9 +46,9 @@ def test_model_requests_tool_without_writing(
         else:
             assert all("toolUse" not in block for block in content)
             assert any(block.get("text") for block in content)
-            print(f"只系查询  |  {model_id} → 文字答复，冇叫工具")
+            print(f"净係问吓  |  {model_id} → 用文字答，冇要求用工具")
 
     # Tool suggestions alone must leave all ten seats available.
     items = dynamodb_client.scan(TableName=bookings_table, ConsistentRead=True)["Items"]
     assert items == [{"pk": {"S": "capacity"}, "remaining": {"N": "10"}}]
-    print("净系问模型  |  工具执行 0 次  |  名单 0 笔  |  剩 10 个位")
+    print("净係问模型  |  冇执行工具  |  冇人报名  |  仲有 10 个位")
