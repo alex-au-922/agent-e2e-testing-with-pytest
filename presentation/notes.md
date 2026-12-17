@@ -2,7 +2,7 @@
 
 [PowerPoint](agent-e2e-guangzhou.pptx) · [台上提示](../PRESENTER.md) · [本机预演](demo-output.md)
 
-全场 44 页，连现场示范预 25 分钟，另外留 5 分钟答问。每页时间由封面开始计。页内按键只计逐步显示嘅内容，翻页要再按一下。每段现场示范喺终端按一次 Enter。
+全场 45 页，连现场示范预 25 分钟，另外留 5 分钟答问。每页时间由封面开始计。页内按键只计逐步显示嘅内容，翻页要再按一下。每段现场示范喺终端按一次 Enter。
 
 ## 第 01 页　用 AI 写代码，还是要测端到端
 
@@ -446,17 +446,27 @@ Floci 喺我部机模拟三个 AWS 接口。左边，pytest 扮小林，经 Lamb
 
 **对照**　presentation/coverage.md · Rust 实跑步骤同数字。 · [doc.rust-lang.org](https://doc.rust-lang.org/rustc/instrument-coverage.html) · [go.dev](https://go.dev/doc/build-cover) · [clang.llvm.org](https://clang.llvm.org/docs/SourceBasedCodeCoverage.html)
 
-## 第 43 页　由小林报名到门口验飞，点样一次过试晒？
+---
 
-**23:25–24:23**　页内按 3 下　pytest 扮两个人，先代小林报名，再帮主办方对名单。OpenResty 负责重现超时，coverage.py 帮我搵漏咗嘅情况。
+## 第 43 页　今日学咗啲咩？
 
-一开场我问大家，有张飞点解入唔到场？平时我人手会点试？我先扮小林交表。套系统喺 Docker 入面跑。Floci 提供 Lambda、Bedrock 同 DynamoDB 嘅接口，真正答问题嘅係我部机嘅 Qwen。助手用报名工具登记。平时最难试係登记咗，但冇收到回复。OpenResty 用 写完名单，OpenResty 用 Lua 拖慢回复，等助手超时再交表。跟住我扮主办方，绕过助手，直接查份名单。一笔报名，仲有九个位，小林张飞嘅编号同名单一样，先至算过。最后睇 coverage.py，边行冇行过，边个测试试过重交，我就知下次仲有乜要补。
+**23:25–23:33**　直接讲，唔使按键　由人手试一次报名，讲返点样将成个过程写成测试。
 
-**台上**　开头由左读到右。第一下讲超时，第二下沿住下面条箭嘴由右返到左，第三下先讲 coverage.py。
+今日学咗啲咩？谂返转头，头先咁多段示范，其实都係由我平时点样人手试开始。
+
+**台上**　停一停，等大家谂返自己平时会点试，再揭去下一页。
+
+## 第 44 页　平时人手点样试，pytest 就照样做
+
+**23:33–24:23**　页内按 3 下　pytest 先代小林报名，再帮主办方查名单。就算助手超时再交表，一样要对得上原本个编号。
+
+平时我会点试？先扮小林交表，再扮主办方查名单。依家呢两步都交畀 pytest。Floci 喺我部机模拟 Lambda、Bedrock 同 DynamoDB，Strands 经 Bedrock 接口问本机嘅 Qwen。最难试係名单已经有小林个名，但助手收唔到回复。我用 OpenResty 喺写入之后拖慢回复，等助手再交同一份表。跟住 pytest 直接查名单。得一笔报名，仲有九个位。最紧要係小林张飞嘅编号同名单一样，到门口先对得上。最后睇 coverage.py，就知边个测试行过重交嗰几行。咁点解我仲会追到一百巴仙？
+
+**台上**　先沿蓝色箭嘴讲小林点报名。第一下讲写入后超时。第二下由 pytest 沿绿线指去 DynamoDB，对笔数、空位同编号。第三下讲 coverage.py 点样帮我搵漏咗嘅情况。
 
 **对照**　tests/test_recovery.py · test_retry_reserves_one_seat。 · tests/fixtures/proxy.py · OpenResty 同 Lua。 · tests/fixtures/lambdas.py · 每个测试用自己嘅 Lambda，带埋测试名。 · [coverage.readthedocs.io](https://coverage.readthedocs.io/en/latest/contexts.html)
 
-## 第 44 页　点解我觉得 100% 覆盖率咁抵做？
+## 第 45 页　点解我觉得 100% 覆盖率咁抵做？
 
 **24:23–25:00**　页内按 3 下　测试写一次，每次改完都用得返。覆盖率帮我搵漏咗边度，用户点验收就决定要对啲乜。
 
