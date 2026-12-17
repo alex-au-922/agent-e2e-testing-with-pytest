@@ -1,8 +1,10 @@
 # 本机预演记录
 
+现场净係第 35 页跑 [fix](#fix)，按一次 Enter 就得。其余段落留畀彩排同答问。
+
 Python 3.14 · Floci 2.3.0 · Docker Lambda · Qwen3 1.7B · OpenResty · coverage.py 7.17.3
 
-呢 13 段喺同一次 `uv run --locked --offline stage.py --all` 预演跑过。以下节录终端输出，保留实际编号、结果同时间，省略临时路径、进度同重复嘅错误信息。每次跑嘅编号同时间都会唔同。`bug` 同 `wrong` 都係特登改错，台上会睇 pytest 点样捉到。
+呢 13 段喺同一次 `uv run --locked --offline stage.py --all` 预演跑过。以下节录终端输出，保留实际编号、结果同时间，省略临时路径、进度同重复嘅错误信息。每次跑嘅编号同时间都会唔同。`bug` 同 `wrong` 都係特登改错，呢度保留埋 pytest 点样捉到个错。
 
 [上台提示](../PRESENTER.md) · [逐页讲稿](notes.md) · [验飞同退飞](#tickets)
 

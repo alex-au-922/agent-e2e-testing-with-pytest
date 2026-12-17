@@ -27,14 +27,17 @@ uv run --locked demo.py prepare
 
 Floci 要用本机 Docker socket 开 Lambda。请喺自己信任嘅开发机用本机 Docker，确保 Docker 可以读到项目、临时目录同模型缓存。唔好将 socket 暴露畀其他人。第一次预演要留时间畀镜像构建，台上会复用 Docker 缓存。
 
-## 试一次平时好难人手撞到嘅错
+## 跟第 35 页试一次
 
 ```sh
-uv run --locked --offline demo.py book
-uv run --locked --offline demo.py bug
-uv run --locked --offline demo.py fix
-uv run --locked --offline demo.py tickets
+uv run --locked --offline stage.py
 ```
+
+按一次 Enter，净係跑 `fix` 呢个测试。第一次登记已经扣咗位，OpenResty 拖慢回复，助手就交多次同一份表。对返两个编号，再睇「工具执行 2 次、名单 1 笔、剩 9 个位」。跑完会自动停。第 36 页嘅 100% 係之前跑齐 20 个测试嘅结果。
+
+## 自己试埋其他情况
+
+想对比错版同改好嗰版，行 `uv run --locked --offline stage.py --start bug`，跟住再跑上面嗰句。[预演记录](presentation/demo-output.md) 有齐 13 段嘅命令同输出。`uv run --locked --offline stage.py --all` 可以由头逐段试。
 
 | 跑边段 | 点解要睇 | 应该见到 |
 | --- | --- | --- |
@@ -44,8 +47,6 @@ uv run --locked --offline demo.py tickets
 | [tickets](presentation/demo-output.md#tickets) | 同一张飞扫两次、退两次，或者门口验飞嗰阵同时退飞 | 入场一次。取消只退返一个位。两边同时做，只可以有一边成功 |
 
 `bug`、`wrong` 同 `refactor` 喺临时副本改一行或改名，唔会郁你个工作目录。单独跑 `bug` 同 `wrong` 会保留 pytest 嘅失败退出码。[台上模式](stage.py) 会检查失败原因，唔会将随便一个错误当示范成功。
-
-想跟投影片由头试一次，行 `uv run --locked --offline stage.py`。每次按 Enter 跑一段，一共 7 段。净係想试验飞同退飞，行 `uv run --locked --offline demo.py tickets`。
 
 ## 跟住一份报名表睇代码
 
@@ -109,4 +110,4 @@ uv run --locked --offline demo.py report
 
 ## 听日个后端唔用 Python，仲试唔试得？
 
-照旧交表、查名单、对编号。只要接口同资料格式冇变，pytest 就可以用返嗰几句检查。开服务同收覆盖率要配合返个后端。Go 同 Rust 编译时开，JavaScript（Node.js）同 Java 可以启动时开。[第 44–45 页嘅实跑方法](presentation/coverage.md)有两个细例子，编译一次，直接跑执行档就攞到记录。现场用 Python 3.14 跑整套 Lambda 示范，唔使装其他语言。
+照旧交表、查名单、对编号。只要接口同资料格式冇变，pytest 就可以用返嗰几句检查。开服务同收覆盖率要配合返个后端。Go 同 Rust 编译时开，JavaScript（Node.js）同 Java 可以启动时开。[第 44–45 页嘅实跑方法](presentation/coverage.md)有两个细例子，编译一次，直接跑执行档就攞到记录。现场用 Python 3.14 跑一个 Lambda 重试测试，唔使装其他语言。

@@ -48,5 +48,5 @@ description = "Check Python, dependencies and Docker"
 run = ["python --version", "uv --version", "docker version"]
 
 [tasks.demo]
-description = "Rehearse the seven live scenes"
+description = "Rehearse the single live retry test on slide 35"
 run = "uv run --locked --offline stage.py"

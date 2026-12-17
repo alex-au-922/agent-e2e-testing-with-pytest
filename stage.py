@@ -1,4 +1,4 @@
-"""Run seven live demos in order, or use --all for all thirteen experiments."""
+"""Run the retry demo on slide 35, or use --all for all thirteen experiments."""
 
 import argparse
 import re
@@ -23,7 +23,7 @@ SCENES = {
     "race": (None, "两个人争最后一个位，同一份表交两次，边种情况会收到两个成功回复？"),
     "refactor": (43, "报名程式入面改咗个函数名，原本嗰 20 个测试使唔使改？"),
 }
-LIVE: tuple[str, ...] = ("book", "model", "restart", "bug", "fix", "wrong", "tickets")
+LIVE = "fix"
 ROOT = Path(__file__).resolve().parent
 
 
@@ -35,7 +35,6 @@ def location(scene: str) -> str:
 def play(scene: str) -> None:
     _, question = SCENES[scene]
     print(f"\n{location(scene)}    {question}", flush=True)
-    print(f"净係跑呢段    uv run --locked demo.py {scene}", flush=True)
     # Reuse the interpreter already selected by uv. Stream pytest live.
     output: list[str] = []
     with subprocess.Popen(
@@ -76,27 +75,19 @@ def play(scene: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--start", choices=SCENES, default="book")
+    parser.add_argument("--start", choices=SCENES, help="Start at a named scene.")
     parser.add_argument(
-        "--all", action="store_true", help="Include the six optional scenes."
+        "--all", action="store_true", help="Rehearse all thirteen scenes in order."
     )
     args = parser.parse_args()
     names = list(SCENES)
-    order = names if args.all else list(LIVE)
-    print("完整演示" if args.all else "广州现场", " · ".join(order))
-    next_name: str | None = args.start
-    while next_name is not None:
+    next_name = args.start or (names[0] if args.all else LIVE)
+    while True:
         _, question = SCENES[next_name]
-        part = (
-            f"{order.index(next_name) + 1}/{len(order)}"
-            if next_name in order
-            else "备查"
-        )
-        print(f"\n下一段  {part}  {next_name}  {question}  （{location(next_name)}）")
+        part = f"{names.index(next_name) + 1}/{len(names)}" if args.all else "现场示范"
+        print(f"\n{part}  {location(next_name)}  {next_name}  {question}")
         try:
-            selection = input(
-                "按 Enter 跑呢段，打段名可以跳去嗰段，打 q 退出  > "
-            ).strip()
+            selection = input("按 Enter 开始，打 q 退出  > ").strip()
         except EOFError:
             return
         if selection == "q":
@@ -106,8 +97,9 @@ def main() -> None:
             continue
         scene = selection or next_name
         play(scene)
-        remaining = names[names.index(scene) + 1 :]
-        next_name = next((name for name in remaining if name in order), None)
+        if not args.all or scene == names[-1]:
+            return
+        next_name = names[names.index(scene) + 1]
 
 
 if __name__ == "__main__":
