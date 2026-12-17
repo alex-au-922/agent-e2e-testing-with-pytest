@@ -2,7 +2,7 @@
 
 [PowerPoint](agent-e2e-guangzhou.pptx) · [台上提示](../PRESENTER.md) · [本机预演](demo-output.md)
 
-48 页连示范讲 22 分钟，预留 3 分钟机动同 5 分钟答问。全场净係第 35 页要转去终端。赶时间就直接揭开嗰页嘅预演结果。每页时间由封面开始计，页内按键唔计翻页。
+50 页连示范预 22 分钟，留 3 分钟机动同 5 分钟答问。第 18、28 页各用 40 秒睇 code，唔使跑测试。第 37 页先跑一次重交测试。赶时间就直接喺投影片揭答案。每页时间由封面开始计，页内按键唔计翻页。
 
 ## 第 01 页　用 AI 写代码，还是要测端到端
 
@@ -42,7 +42,7 @@
 
 **台上**　睇清楚原图先按第一下，讲到「我」停半秒。第二下揭「一个人」。第三下讲点解要将人手验收嗰几步写低。
 
-**对照**　《少林足球》（2001）谢贤饰演强雄。原图来自香港01，右边係今次分享改写嘅对白。 · [global.hk01.com](https://global.hk01.com/开罐/60371759/谢贤离世-网民难忘-少林足球-迷因-赞四哥型到89岁-有边个得) · 一日改五次係举例。第 31、34 页会用同一个测试对照改动前后。
+**对照**　《少林足球》（2001）谢贤饰演强雄。原图来自香港01，右边係今次分享改写嘅对白。 · [global.hk01.com](https://global.hk01.com/开罐/60371759/谢贤离世-网民难忘-少林足球-迷因-赞四哥型到89岁-有边个得) · 一日改五次係举例。第 34、37 页会用同一个测试对照改动前后。
 
 ## 第 05 页　点解我会追到 100% 代码覆盖率？
 
@@ -96,9 +96,9 @@
 
 ## 第 10 页　Floci 点样喺你部机模拟 AWS？
 
-**03:23–04:01**　页内按 3 下　Floci 喺本机提供三个 AWS 接口。Qwen 建议用工具，报名程式负责写入名单。
+**03:23–03:55**　页内按 3 下　Floci 喺本机提供三个 AWS 接口。Qwen 建议用工具，报名程式负责写入名单。
 
-Floci 喺我部机模拟三个 AWS 接口。左边，pytest 扮小林，经 Lambda 嘅 Invoke 接口交表，Floci 就用 Docker 开个容器，跑返报名助手。上面，助手经 Bedrock 问模型。我部机用 llama.cpp 跑紧 Qwen3 1.7B，今次就係由佢答。下面，报名程式将资料写入 DynamoDB。留意绿色条线，pytest 唔使再问助手，自己去查名单。
+pytest 扮小林交表，经 Floci 嘅 Lambda 接口，用 Docker 开个容器跑报名助手。上面，助手经 Bedrock 接口问模型，实际答佢嘅係我部机用 llama.cpp 跑紧嘅 Qwen3 1.7B。下面，报名工具将资料写入 DynamoDB。绿色条线呢？pytest 自己查名单，睇吓有冇小林。
 
 **台上**　先由左边讲到 Lambda。第一下指上面条路，Qwen 提议点做。第二下指下面，报名程式先会写入名单。第三下指绿色条线，由 pytest 查返实际结果。
 
@@ -106,7 +106,7 @@ Floci 喺我部机模拟三个 AWS 接口。左边，pytest 扮小林，经 Lamb
 
 ## 第 11 页　交一次表，pytest 点样验收？
 
-**04:01–04:40**　页内按 3 下　张表用一行记空位，另一行记小林嘅报名。所以得一笔报名，读张表就会见到两行。
+**03:55–04:34**　页内按 3 下　张表用一行记空位，另一行记小林嘅报名。所以得一笔报名，读张表就会见到两行。
 
 平时我会点试？扮小林交表，跟住企喺主办方嗰边查名单。pytest 都係咁。你估一个人报名，点解张表有两行？原本有一行记空位，小林报咗名就多一行。最后睇三个数，得一笔报名、剩九个位，仲要对埋小林收到嘅编号同名单嗰个。
 
@@ -120,7 +120,7 @@ Floci 喺我部机模拟三个 AWS 接口。左边，pytest 扮小林，经 Lamb
 
 ## 第 12 页　Floci、OpenResty 同 coverage.py 各自帮我哋试啲咩？
 
-**04:40–04:48**　直接讲，唔使按键　本机试到报名，再试收唔到回复同搵出漏咗边段冇试嘅代码。
+**04:34–04:42**　直接讲，唔使按键　本机试到报名，再试收唔到回复同搵出漏咗边段冇试嘅代码。
 
 正常报名试到喇。点样可以次次都试到断线？仲有，头先个测试行过边几行代码？
 
@@ -128,9 +128,9 @@ Floci 喺我部机模拟三个 AWS 接口。左边，pytest 扮小林，经 Lamb
 
 ## 第 13 页　喺本机试报名助手，要用边三样工具？
 
-**04:48–05:23**　页内按 2 下　Floci 畀程式用 AWS 接口，OpenResty 拖慢回复，coverage.py 记低边个测试行过边行。
+**04:42–05:09**　页内按 2 下　Floci 畀程式用 AWS 接口，OpenResty 拖慢回复，coverage.py 记低边个测试行过边行。
 
-Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，就用 OpenResty 加几行 Lua，叫佢迟啲先覆。要知边个测试行过派飞嗰行，就睇 coverage.py。咁 pytest 点开齐呢啲服务？
+Floci 畀我喺本机试报名。想试「扣咗位又收唔到回复」，就用 OpenResty 加几行 Lua，叫佢迟啲先覆。想知边个测试行过派飞嗰行，就睇 coverage.py。点样开齐呢啲服务？
 
 **台上**　由上至下讲。每次按一下先讲下一行。后面先讲点写 Lua。
 
@@ -138,9 +138,9 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 ## 第 14 页　跑 20 个测试，次次都要重开 Floci？
 
-**05:23–05:56**　页内按 2 下　开一次 Floci 同模型，每个测试有自己嘅名单。
+**05:09–05:36**　页内按 2 下　开一次 Floci 同模型，每个测试有自己嘅名单。
 
-如果每个测试都要等模型载入，我都唔想成日跑啦。session fixture 就係成轮测试只开一次。Floci 同本机模型都係咁开。中间有好多其他设置，睇最尾两行，pytest 用完先关个容器。咁会唔会上一个测试用咗个位，跟住就得返九个？每个测试都有自己张新表，我要十个就放十个，试满额就由零个空位开始。
+跑二十个测试，唔通要等个模型载入二十次？我用 session fixture 开 Floci 同模型，成轮跑完先关。服务可以共用，名单就每次开张新嘅。试正常报名，放十个位。试满额，就由零个空位开始。
 
 **台上**　第一下指住成行 session fixture，第二下指 with 同 yield。呢度共用负责报名嘅 Floci。另有一个对照测试单独开 Floci，只用佢默认嘅文字回复。
 
@@ -148,9 +148,9 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 ## 第 15 页　两个地址，点解查到同一份名单？
 
-**05:56–06:26**　页内按 2 下　电脑同容器用嘅地址唔同，连到嘅係同一份名单。
+**05:36–06:01**　页内按 2 下　电脑同容器用嘅地址唔同，连到嘅係同一份名单。
 
-喺电脑上面，pytest 用本机地址同 Docker 分配嘅端口。Docker 将呢个端口接去 Floci 容器嘅 4566。去到 Lambda 个容器入面，localhost 指嘅就係个容器自己。要去 Floci，就用 Floci 个容器名同端口 4566。地址唔同，但两个请求都去到同一个容器，连张表嘅名都一样。所以 Lambda 登记完，pytest 喺外面查得到同一个编号。咁点样将个地址畀 Lambda？
+左边，pytest 喺电脑用 Docker 分配嘅端口。右边，Lambda 喺容器入面，用 Floci 个容器名同 4566。两边搵到嘅都係同一个 Floci。报名助手写完，pytest 就查得到。咁点将地址畀 Lambda？
 
 **台上**　先指中间同一份名单。第一下讲左边 pytest 点连，第二下讲右边 Lambda 点连。两支箭嘴都指向 Floci，表示边个搵佢做咩。
 
@@ -158,9 +158,9 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 ## 第 16 页　Lambda 点知要连 Floci？
 
-**06:26–07:04**　页内按 3 下　测试开 Lambda 嗰阵先畀佢本机地址，报名程式唔使改。
+**06:01–06:29**　页内按 3 下　测试开 Lambda 嗰阵先畀佢本机地址，报名程式唔使改。
 
-如果程式写死咗去 Floci，上到 AWS 咪要再改？我将设置留到开 Lambda 嗰阵先畀。第一组係表名同模型名，报名程式用 pydantic-settings 读。表名就係 pytest 等阵自己查嗰张。第二组係地址，AWS SDK 就识得将请求送去 Floci。最后叫佢经 OpenResty，同埋只试一次。一阵见到交咗两次表，就知道係助手再试。咁报名程式入面要改啲咩？
+睇吓开 Lambda 嗰阵传咗啲咩。表名同模型名，报名程式用 pydantic-settings 读。个地址就畀 AWS SDK 用。下面两行，叫佢经 OpenResty，同埋只试一次。等阵见到交咗两次表，就知係助手自己再试。咁报名程式入面呢？
 
 **台上**　第一下指表名同模型名。第二下指容器入面用嘅地址。第三下指 OpenResty 同 SDK 只试一次。呢啲设置由 pytest 开 Lambda 嗰阵传入。
 
@@ -168,19 +168,33 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 ## 第 17 页　报名程式入面，使唔使写死 Floci 个地址？
 
-**07:04–07:37**　页内按 2 下　测试畀地址，报名程式照用同一个 AWS SDK。
+**06:29–06:53**　页内按 2 下　测试畀地址，报名程式照用同一个 AWS SDK。
 
-头先开 Lambda 嗰阵，我已经话咗畀 AWS SDK 知今次要去 Floci。睇上面，Lambda 将 Session 同表名传畀 BookingStore。Session 记住今次用边套 AWS 设置。再睇下面，BookingStore 係个 Pydantic 模型，表名唔可以留空。要写名单嗰阵，佢先用自己个 client 属性攞 DynamoDB 客户端。呢度冇写死 Floci，亦冇一个掣话依家係咪做紧测试。咁负责报名嘅模型，喺本机又试到啲咩？
+上面，开好个 Session，连埋表名交畀 BookingStore。下面，真係要写名单，就用呢个 Session 搵 DynamoDB。由头到尾都冇写死 Floci 个地址。咁个地址究竟喺边度传入去？我哋打开两个档案睇吓。
 
-**台上**　第一下框住传入 Session 同表名嗰几行。第二下框埋成个 client 调用。read_timeout 设咗两秒，一阵会试等唔到回复嗰种情况。
+**台上**　第一下指住传入 Session 同表名嗰几行。第二下指住 client 调用。下一页停低，畀大家自己搵个地址。
 
 **对照**　src/handler.py · handle · src/settings.py · Settings · src/booking.py · BookingStore.client。节录字段同方法，省略说明、model_config 同类型检查注释。 · tests/fixtures/lambdas.py · booking_functions
 
-## 第 18 页　模型拣咗报名工具，小林报咗名未？
+## 第 18 页　边一行将 Floci 个地址传畀 Lambda？
 
-**07:37–08:04**　页内按 1 下　模型拣咗工具，下一步要由助手执行，名单先会变。
+**06:53–07:33**　页内按 1 下　pytest 开 Lambda 嗰阵传入地址，报名程式唔使改。
 
-我话「帮我留一个位」，Qwen 就话要用 reserve。换成「我净係问吓」，佢就用文字答。咁第一句讲完，仲有几个位？十个。模型只係话想用工具。助手要真係交咗表，登记成功先扣位。
+畀几秒大家睇吓，两行 code 有边个名係一样嘅？喺 floci.py，pytest 用容器名同端口砌好个地址。睇返 lambdas.py，开 Lambda 嗰阵，就将同一个地址放入 AWS_ENDPOINT_URL。咁就可以用返原本嘅报名程式，喺自己部机试。问模型又点试呢？
+
+**台上**　净係睇 code，唔使跑测试。停 5 秒，等大家搵相同嘅名。喺 Zed 由 floci.py 嘅 floci_internal_url（59–61 行）睇到 lambdas.py 嘅 AWS_ENDPOINT_URL（149 行）。返嚟按一下揭红框同答案。赶时间直接指住投影片两行讲。
+
+```sh
+open -a Zed tests/fixtures/floci.py tests/fixtures/lambdas.py
+```
+
+**对照**　tests/fixtures/floci.py · floci_internal_url，第 59–61 行 · tests/fixtures/lambdas.py · booking_functions，create_function 嘅 Environment，第 145–155 行
+
+## 第 19 页　模型拣咗报名工具，小林报咗名未？
+
+**07:33–07:56**　页内按 1 下　模型拣咗工具，下一步要由助手执行，名单先会变。
+
+我话「帮我留一个位」，Qwen 就话要用 reserve。我话「净係问吓」，佢就用文字答。咁讲完第一句，仲有几个位？十个。助手要真係用工具登记成功，先会扣位。
 
 **台上**　对比两句说话，等台下估完有几个位，按一下揭开查名单嘅结果。
 
@@ -188,71 +202,71 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 **对照**　tests/test_model.py · test_model_requests_tool_without_writing · tests/test_stub.py · test_text_only_reply_cannot_complete_booking · src/agent.py · BookingAgent.run、reserve、submit · tests/fixtures/bedrock.py · [github.com](https://github.com/floci-io/floci/blob/2.3.0/docs/services/bedrock-runtime.md) · [huggingface.co](https://huggingface.co/Qwen/Qwen3-1.7B-GGUF) · [github.com](https://github.com/ggml-org/llama.cpp) · [strandsagents.com](https://strandsagents.com/docs/user-guide/concepts/tools/python-tools/)
 
-## 第 19 页　小林收到编号，点解仲未有覆盖率报告？
+## 第 20 页　小林收到编号，点解仲未有覆盖率报告？
 
-**08:04–08:34**　页内按 2 下　报名完成，运行报名程式嘅容器仲等紧下一份表。测试要主动叫佢储低记录。
+**07:56–08:22**　页内按 2 下　报名完成，运行报名程式嘅容器仲等紧下一份表。测试要主动叫佢储低记录。
 
-返到真正报名嗰个测试。净係喺自己部机开 coverage.py，睇到嘅係 pytest 点交表。处理报名嘅 Python 喺 Lambda 容器入面。佢收到表，交畀 handle 做，做完就覆小林，跟住继续等下一份表。小林收到编号，里面个程式仲未收工。咁我点样叫佢而家储低份记录？
+如果净係喺我部机开 coverage.py，就只係见到 pytest 点交表。处理报名嘅 Python 喺 Lambda 容器入面，覆完小林，仲会等下一份表。小林收到编号，个程式都未停。咁点样攞返份记录？
 
 **台上**　由左读到右。第一下指住小林收到编号，第二下讲个容器继续等请求。今次讲一次正常报名。
 
 **对照**　tests/test_booking.py · lambda_client.invoke · tests/fixtures/lambdas.py · lambda_image、booking_functions · src/handler.py · handle · [docs.aws.amazon.com](https://docs.aws.amazon.com/lambda/latest/dg/python-image.html) · [github.com](https://github.com/floci-io/floci/blob/2.3.0/docs/services/lambda.md)
 
-## 第 20 页　点样用 coverage.py 包住 Lambda？
+## 第 21 页　点样用 coverage.py 包住 Lambda？
 
-**08:34–09:04**　页内按 2 下　喺 Docker 启动指令加 coverage run，再用 USR1 指定几时储存。
+**08:22–08:48**　页内按 2 下　喺 Docker 启动指令加 coverage run，再用 USR1 指定几时储存。
 
-我用返 AWS 嘅 Python 3.14 Lambda 镜像。下面嗰个 awslambdaric 就係负责收表、叫 handle 做嘢嗰个程式。喺佢前面加 coverage run，由启动开始就记低行过边几行。再加 save-signal，等阵我畀个 USR1 信号佢，佢就会储低记录，唔使等到成个程式停。
+我用 AWS 嘅 Python 3.14 Lambda 镜像。下面个 awslambdaric 负责收表同叫 handle 做嘢。喺佢前面加 coverage run，开机就开始记。再加 save-signal，收到 USR1 就储低份记录。
 
 **台上**　第一下指 coverage run 包住 Lambda 运行程序。第二下讲收到 USR1 先储存。开 Lambda 嗰阵，pytest 用 ImageConfig 指定 src.handler.handle。
 
 **对照**　tests/fixtures/lambdas.py · lambda_image 入面嘅 Dockerfile。长指令分行展示，略去镜像摘要同安装依赖。 · tests/fixtures/lambdas.py · booking_functions 用 ImageConfig 指定 src.handler.handle。 · [docs.aws.amazon.com](https://docs.aws.amazon.com/lambda/latest/dg/python-image.html) · [coverage.readthedocs.io](https://coverage.readthedocs.io/en/latest/commands/cmd_run.html)
 
-## 第 21 页　删容器之前，点样攞返覆盖率记录？
+## 第 22 页　删容器之前，点样攞返覆盖率记录？
 
-**09:04–09:36**　页内按 3 下　容器仲运行紧，都可以先储低记录再删。
+**08:48–09:16**　页内按 3 下　容器仲运行紧，都可以先储低记录再删。
 
-依家要攞返份记录。测试完嗰阵，pytest 经 Docker 发 SIGUSR1 畀 Lambda 容器。头先个设置就係话，收到呢个信号，即刻储低份记录，程式可以继续跑。等佢写完，我就将记录复制返自己部机，最后先删个容器。每个容器各有一份，最后会合埋一份报告。问题係，点知边份记录属于边个测试？
+测试完，pytest 经 Docker 发 SIGUSR1 畀 Lambda 容器。等佢写好份记录，复制返自己部机，最后先删个容器。每个容器都有一份，合埋就有一份报告。咁点知每份记录係边个测试嘅？
 
 **台上**　指住右边部电脑，跟住信号去左边，再跟份记录返嚟。留意删容器排最后，测试失败都要收返记录。
 
 **对照**　tests/fixtures/lambdas.py · lambda_image、_collect_coverage、booking_functions · pyproject.toml · parallel = true · mise.toml · test · demo.py · coverage combine
 
-## 第 22 页　点知边个测试用过呢个 Lambda？
+## 第 23 页　点知边个测试用过呢个 Lambda？
 
-**09:36–10:03**　页内按 2 下　将测试名跟埋入 Lambda，记录就有名可以对。
+**09:16–09:36**　页内按 2 下　将测试名跟埋入 Lambda，记录就有名可以对。
 
-如果只係攞返一堆档案，我点知边份係边个测试？pytest 一早就知道自己跑紧边个测试。由 request.node.name 攞到个名，连埋今次用嘅参数。开 Lambda 嗰阵，将佢放入 COVERAGE_CONTEXT。要开两个 Lambda，就两个都畀同一个名。
+pytest 喺 request.node.name 攞到个测试名，连埋今次用嘅参数。开 Lambda 嗰阵，就将个名放入 COVERAGE_CONTEXT。开两个 Lambda，两个都畀同一个名。
 
 **台上**　第一下讲测试名点嚟。第二下讲开 Lambda 嗰阵放落 COVERAGE_CONTEXT。一个测试开两个容器，两个都记低同一个名。
 
 **对照**　tests/fixtures/lambdas.py · test_function_name、booking_functions。节录创建时传入嘅测试名。 · [docs.pytest.org](https://docs.pytest.org/en/stable/how-to/fixtures.html)
 
-## 第 23 页　打开覆盖率报告，去边度睇测试名？
+## 第 24 页　打开覆盖率报告，去边度睇测试名？
 
-**10:03–10:24**　页内按 3 下　报告入面每一行都可以查返边个测试行过。
+**09:36–09:55**　页内按 3 下　报告入面每一行都可以查返边个测试行过。
 
-呢度只计 src 入面我哋写嘅 Python 代码，连埋分支一齐计。coverage.py 会记低边个测试行过边行。合并完啲记录，打开 HTML 报告，撳嗰行隔篱嘅数字，就见到测试名。
+我哋只计 src 入面自己写嘅 Python 代码，连分支一齐计。想知边个测试行过边一行，喺 HTML 报告撳嗰行隔篱个数字就得。
 
 **台上**　三下分别指住范围、测试名同网页设置。跟住用「换个 Lambda 再交同一份表」做例子。
 
 **对照**　pyproject.toml · tool.coverage.run、tool.coverage.html · tests/fixtures/lambdas.py · 容器用 COVERAGE_FILE 指定 /tmp/coverage/.coverage，复制返本机先合并。 · [coverage.readthedocs.io](https://coverage.readthedocs.io/en/latest/contexts.html)
 
-## 第 24 页　两个 Lambda，点解报告得一个测试名？
+## 第 25 页　两个 Lambda，点解报告得一个测试名？
 
-**10:24–10:49**　页内按 3 下　换咗个 Lambda 继续试，份报告照样认得係同一个测试。
+**09:55–10:15**　页内按 3 下　换咗个 Lambda 继续试，份报告照样认得係同一个测试。
 
-假设小林报咗名，但收唔到回复。我特登唔睇第一个 Lambda 嘅回复，换第二个 Lambda 再交同一份表。两个容器各自记一份，个测试名一样。合并之后，你喺报告见到嘅就係一个测试名。
+我扮小林收唔到回复，换个 Lambda 再交同一份表。两个容器各自留低一份记录，但都係同一个测试。合埋之后，份报告就见到一个名。
 
 **台上**　由左至右跟住黄色标签。两个 Lambda 各自储低一份记录。佢哋都用同一个测试名，合埋之后就係 1 ctx。
 
 **对照**　tests/test_recovery.py · test_fresh_lambda_recovers_booking_after_commit[two-lambdas] · tests/fixtures/lambdas.py · test_function_name、booking_functions · src/booking.py · BookingStore.reserve · [coverage.readthedocs.io](https://coverage.readthedocs.io/en/latest/contexts.html)
 
-## 第 25 页　17 个测试都过，点解仲有两行未试？
+## 第 26 页　17 个测试都过，点解仲有两行未试？
 
-**10:49–11:17**　页内按 2 下　第 98 行读返原编号，第 99 行交返畀小林。
+**10:15–10:40**　页内按 2 下　第 98 行读返原编号，第 99 行交返畀小林。
 
-我先留起三个重交嘅测试。其余十七个都过晒，但第 98、99 行仲係红色。原来读返编号、交返畀小林呢两步都冇试到。补返换个 Lambda 重交嗰个测试，第 99 行就有一个测试名。
+我先留起三个重交嘅测试。其余十七个都过晒，但读返原编号、交返畀小林呢两行仲係红色。加返换个 Lambda 重交嗰个测试，第 99 行就有个名。咁个编号啱唔啱？
 
 **台上**　上面係第一份报告。第一下揭开第二份报告，第二下讲 1 ctx 即係一个测试。下一页对返嗰次预演嘅两个编号。
 
@@ -260,29 +274,43 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 **对照**　demo.py · gap、restart · output/htmlcov/gap 同 output/htmlcov/restart · src/booking.py 第 99 行。全套报告显示 3 个 context。 · [coverage.readthedocs.io](https://coverage.readthedocs.io/en/latest/contexts.html)
 
-## 第 26 页　换个 Lambda 再交，攞唔攞得返原本个编号？
+## 第 27 页　换个 Lambda 再交，攞唔攞得返原本个编号？
 
-**11:17–11:41**　页内按 1 下　第二个 Lambda 认得同一份表，交返名单上面原本个报名编号。
+**10:40–11:01**　页内按 1 下　第二个 Lambda 认得同一份表，交返名单上面原本个报名编号。
 
-睇中间，两个容器编号唔同。再睇右边，第一次喺名单查到嘅编号，同第二次收到嗰个一样。点解换咗个助手都认得？因为张表仲喺度。咁助手自己等唔到回复，又会点做？
+睇中间，两个容器唔同。睇右边，重交收到嘅编号，同第一次喺名单查到嗰个一样。换咗个助手都认得，因为张名单仲喺度。咁头先份报告，又点认得个测试？
 
-**台上**　先指住两个容器，再对右边两个报名编号。按一下交代人数同空位。
+**台上**　先指住两个容器，再对右边两个报名编号。按一下睇埋人数同空位。跟住开返头先嗰份 lambdas.py。
 
 [预演记录](demo-output.md#restart)
 
 **对照**　tests/test_recovery.py · test_fresh_lambda_recovers_booking_after_commit[two-lambdas] · presentation/demo-output.md · restart · output/htmlcov/restart · src/booking.py 第 99 行
 
+## 第 28 页　份报告点知边个测试行过第 99 行？
+
+**11:01–11:41**　页内按 1 下　pytest 传入测试名，coverage.py 记低佢行过边几行。
+
+头先撳开「1 ctx」，我哋见到换个 Lambda 再交表嗰个测试名。睇吓呢两个档案，边个名两边都有？pytest 开 Lambda 嗰阵，将测试名放入 COVERAGE_CONTEXT。coverage.py 读返个名，就记低呢个测试行过第 99 行。下次想知边个测试试过重交，就撳开嗰行睇。
+
+**台上**　净係睇 code，唔使跑测试。停 5 秒，等大家搵同一个名。喺 Zed 指住 lambdas.py 第 153 行，再睇 pyproject.toml 第 39 行。返嚟按一下揭红框同答案。赶时间直接用投影片。有人问先睇 request.node.name（109 行）同 show_contexts（51 行）。
+
+```sh
+open -a Zed tests/fixtures/lambdas.py pyproject.toml
+```
+
+**对照**　tests/fixtures/lambdas.py · test_function_name 同 booking_functions，第 109、153 行 · pyproject.toml · tool.coverage.run 同 tool.coverage.html，第 39、51 行 · src/booking.py · BookingStore.reserve，第 99 行 · presentation/demo-output.md · restart
+
 ---
 
-## 第 27 页　小林等唔到回复，到底报咗名未？用 OpenResty 试两种超时
+## 第 29 页　小林等唔到回复，到底报咗名未？用 OpenResty 试两种超时
 
 **11:41–11:49**　直接讲，唔使按键　同样係等唔到回复，可能报咗名，亦可能未报。
 
-头先我自己唔睇个回复。今次试真啲，如果报名助手真係等极都等唔到，佢点算？
+头先係我特登唔睇个回复，再交一次。今次等个助手自己试。如果佢等极都收唔到回复，可唔可以当小林未报过名？
 
 **台上**　请大家估下，冇回复可唔可以当报名失败。
 
-## 第 28 页　几时要再交一次？几时应该停？
+## 第 30 页　几时要再交一次？几时应该停？
 
 **11:49–12:12**　页内按 1 下　同样係超时，第一次可能已经扣咗位。再交同一份表，最后都只可以扣一个位。
 
@@ -292,7 +320,7 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 **对照**　tests/test_booking.py · test_sold_out_booking_leaves_no_record_or_receipt · tests/test_recovery.py · test_retry_reserves_one_seat、test_two_timeouts_stop_without_a_receipt · src/agent.py · BookingAgent.run、submit · tests/test_concurrency.py · test_two_lambdas_submit_the_same_confirmation · src/handler.py · 冇提出留位就报 BookingNotCompleted · src/booking.py · BookingStore.reserve
 
-## 第 29 页　点样每次都试到「扣咗位，收唔到回复」？
+## 第 31 页　点样每次都试到「扣咗位，收唔到回复」？
 
 **12:12–12:41**　页内按 2 下　OpenResty 用 Lua 拖慢第一次写入或者回复。pytest 另行查名单，核对实际结果。
 
@@ -302,7 +330,7 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 **对照**　tests/test_recovery.py · test_retry_reserves_one_seat · tests/fixtures/proxy.py · fault_proxy_image、fault_lua、fault_proxy_container · [openresty.org](https://openresty.org/en/)
 
-## 第 30 页　点样指定喺登记前定登记后超时？
+## 第 32 页　点样指定喺登记前定登记后超时？
 
 **12:41–13:14**　页内按 2 下　pytest 先拣登记前定登记后超时，OpenResty 收到请求先行 Lua。
 
@@ -312,7 +340,7 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 **对照**　tests/test_recovery.py · fault_lua.write_text、restart 同 HttpWaitStrategy。节录，下一页展开 Lua。 · tests/fixtures/proxy.py · fault_proxy_image 嘅 nginx.conf、fault_lua 同 fault_proxy_container
 
-## 第 31 页　登记前超时　再交先扣位，最后剩 9 个位
+## 第 33 页　登记前超时　再交先扣位，最后剩 9 个位
 
 **13:14–13:41**　页内按 3 下　第一次冇交到份表，第二次先至真係扣位。
 
@@ -324,7 +352,7 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 **对照**　tests/test_recovery.py · timeout-before-commit。Lua 节录，略去只拦第一次写入嘅判断、日志同登记后拖慢回复嘅部分。 · src/booking.py · BookingStore.client，read_timeout=2 · tests/fixtures/lambdas.py · AWS_MAX_ATTEMPTS = 1
 
-## 第 32 页　登记后超时　第一次已经扣咗位
+## 第 34 页　登记后超时　第一次已经扣咗位
 
 **13:41–14:13**　页内按 3 下　今次特登将重交当新报名。第一次已经扣咗一个位，重交再扣多一个，pytest 即刻报错。
 
@@ -338,7 +366,7 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 ---
 
-## 第 33 页　同一份表交两次，点样认得係同一次报名？
+## 第 35 页　同一份表交两次，点样认得係同一次报名？
 
 **14:13–14:21**　直接讲，唔使按键　要分清楚係同一份申请再交，定有人新报名。
 
@@ -346,7 +374,7 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 **台上**　请台下估吓，应该用边个编号认返份表。
 
-## 第 34 页　认返同一份报名表，要用边个编号？
+## 第 36 页　认返同一份报名表，要用边个编号？
 
 **14:21–15:03**　页内按 2 下　交两次表，工具嘅调用编号有两个。认返同一份表，要用确认号。
 
@@ -356,7 +384,7 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 **对照**　src/agent.py · BookingAgent.submit 节录。reserve 记低工具调用编号，submit 用份表嘅确认号写入名单。 · demo.py · variant 嘅 bug 同正常版只差写入时用边个编号。 · src/booking.py · BookingStore.reserve · tests/test_recovery.py · test_retry_reserves_one_seat
 
-## 第 35 页　改用份表嘅确认号，仲会唔会扣多一个位？
+## 第 37 页　改用份表嘅确认号，仲会唔会扣多一个位？
 
 **15:03–15:53**　页内按 1 下　沿用同一个测试，改返报名程式。助手交咗两次表，只扣一个位。
 
@@ -368,7 +396,7 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 **对照**　tests/test_recovery.py · test_retry_reserves_one_seat[timeout-after-commit] · presentation/demo-output.md · bug、fix
 
-## 第 36 页　由 98.24% 到 100%，补返边个情况？
+## 第 38 页　由 98.24% 到 100%，补返边个情况？
 
 **15:53–16:24**　页内按 1 下　补返三个测试，就试到读返原编号、再交返畀小林嗰两行。
 
@@ -382,7 +410,7 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 ---
 
-## 第 37 页　代码覆盖率有 100%，你敢唔敢交畀客户用？
+## 第 39 页　代码覆盖率有 100%，你敢唔敢交畀客户用？
 
 **16:24–16:32**　直接讲，唔使按键　就算每行都行过，都要答返客户最关心嘅问题。
 
@@ -390,7 +418,7 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 **台上**　等台下举一个例子。
 
-## 第 38 页　交畀客户之前，仲有咩要试？
+## 第 40 页　交畀客户之前，仲有咩要试？
 
 **16:32–16:56**　页内按 1 下　想知几千人一齐用顶唔顶得顺，要做压力测试。呢次只验证咗本机嘅行为。
 
@@ -400,7 +428,7 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 **对照**　tests/test_model.py · test_model_requests_tool_without_writing · tests/test_recovery.py · test_retry_reserves_one_seat · 今次只用本机模型同本机 AWS 接口，冇做正式环境测试。 · tests/test_concurrency.py · 两个 Lambda 争最后一个位。
 
-## 第 39 页　小林明明报咗名，点解仲入唔到场？
+## 第 41 页　小林明明报咗名，点解仲入唔到场？
 
 **16:56–17:28**　页内按 2 下　净係数人数同空位，睇唔出小林收到嘅编号啱唔啱。
 
@@ -412,7 +440,7 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 **对照**　demo.py · wrong。喺临时副本将 return original_id 改成 return booking_id。 · presentation/demo-output.md · wrong。登记后超时嗰次预演嘅两个编号。 · tests/test_recovery.py · test_retry_reserves_one_seat。门票代表回传嘅报名编号。
 
-## 第 40 页　覆盖率有 100%，pytest 点解仲会报错？
+## 第 42 页　覆盖率有 100%，pytest 点解仲会报错？
 
 **17:28–17:56**　页内按 3 下　coverage.py 睇边行执行过，pytest 帮你对返个结果係咪用户想要嘅。
 
@@ -422,7 +450,7 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 **对照**　tests/test_recovery.py · test_retry_reserves_one_seat[timeout-after-commit]。节录两句断言。 · presentation/demo-output.md · gap、wrong。 · demo.py · wrong 同时保留 pytest 退出码同覆盖率报告。
 
-## 第 41 页　同一张飞扫两次，放几个人入场？
+## 第 43 页　同一张飞扫两次，放几个人入场？
 
 **17:56–18:21**　页内按 2 下　有张真飞都只可以入一次场。验完飞，仲要睇名单同空位。
 
@@ -434,7 +462,7 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 **对照**　tests/test_tickets.py · test_ticket_admits_one_person_once · src/models.py · CheckIn、CancelBooking · src/booking.py · BookingStore.check_in · presentation/demo-output.md · tickets
 
-## 第 42 页　退飞掣撳咗两次，会唔会变咗 11 个位？
+## 第 44 页　退飞掣撳咗两次，会唔会变咗 11 个位？
 
 **18:21–18:51**　页内按 3 下　退两次都只退一个位。验飞同退飞撞埋一齐，只可以得一边成功。
 
@@ -444,7 +472,7 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 **对照**　tests/test_tickets.py · test_cancel_returns_one_seat_once、test_check_in_and_cancellation_cannot_both_succeed · tests/test_validation.py · test_failed_seat_return_keeps_the_ticket_valid · src/booking.py · BookingStore.cancel · presentation/demo-output.md · tickets
 
-## 第 43 页　净係改个函数名，20 个测试照样过
+## 第 45 页　净係改个函数名，20 个测试照样过
 
 **18:51–19:14**　页内按 2 下　内部改名，20 个测试一行都唔使改。
 
@@ -456,17 +484,17 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 **对照**　demo.py · refactor。只喺副本改 BookingStore.reserve 同调用佢嗰行。 · presentation/demo-output.md · refactor。
 
-## 第 44 页　我平时唔係写 Python，今日学嗰套用唔用得着？
+## 第 46 页　我平时唔係写 Python，今日学嗰套用唔用得着？
 
 **19:14–19:50**　页内按 1 下　写测试同写后端可以用唔同语言。要睇后端行过边段代码，就喺后端开覆盖率。
 
 用得。门口验飞，边会理个系统用咩语言写？只要接口同资料格式一样，pytest 照旧交表、查名单、对编号。换语言，打包同收覆盖率嘅方法就要跟住改。Go 同 Rust 编译嗰阵开，Node.js 同 Java 启动嗰阵开。咁编译完得返个执行档，点知边行冇试过？
 
-**台上**　先答用得。指住编译同启动两种做法，按一下收结。时间紧，讲完呢页直接去第 46 页，留返总结。
+**台上**　先答用得。指住编译同启动两种做法，按一下收结。时间紧，讲完呢页直接去第 48 页，留返总结。
 
 **对照**　presentation/coverage.md · 四种语言嘅记录点攞。 · [go.dev](https://go.dev/doc/build-cover) · [nodejs.org](https://nodejs.org/api/cli.html#node_v8_coveragedir) · [www.jacoco.org](https://www.jacoco.org/jacoco/trunk/doc/agent.html) · [doc.rust-lang.org](https://doc.rust-lang.org/rustc/instrument-coverage.html)
 
-## 第 45 页　譬如我写 Rust，编译完仲点睇覆盖率？
+## 第 47 页　譬如我写 Rust，编译完仲点睇覆盖率？
 
 **19:50–20:30**　页内按 2 下　编译时加记录功能。用同一个执行档试两个情况，合并记录就知漏咗边行。
 
@@ -478,7 +506,7 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 ---
 
-## 第 46 页　今日学咗啲咩？
+## 第 48 页　今日学咗啲咩？
 
 **20:30–20:38**　直接讲，唔使按键　由人手试一次报名，讲返点样将成个过程写成测试。
 
@@ -486,7 +514,7 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 **台上**　停一停，等大家谂返自己平时会点试，再揭去下一页。
 
-## 第 47 页　平时人手点样试，pytest 就照样做
+## 第 49 页　平时人手点样试，pytest 就照样做
 
 **20:38–21:25**　页内按 3 下　pytest 先代小林报名，再帮主办方查名单。就算助手超时再交表，一样要对得上原本个编号。
 
@@ -496,7 +524,7 @@ Floci 畀我喺本机试报名。要做到「扣咗位又收唔到回复」，�
 
 **对照**　tests/test_recovery.py · test_retry_reserves_one_seat。 · tests/fixtures/proxy.py · OpenResty 同 Lua。 · tests/fixtures/lambdas.py · 每个测试用自己嘅 Lambda，带埋测试名。 · [coverage.readthedocs.io](https://coverage.readthedocs.io/en/latest/contexts.html) · tests/test_tickets.py · 门口验飞同退飞，分别用独立名单。
 
-## 第 48 页　AI 一日改五次，我仲使唔使人手试五次？
+## 第 50 页　AI 一日改五次，我仲使唔使人手试五次？
 
 **21:25–22:00**　页内按 4 下　由用家点验收开始，接口照旧就重用测试。趁改完仲记得，睇覆盖率补返漏咗嘅情况。
 

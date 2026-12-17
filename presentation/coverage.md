@@ -1,6 +1,6 @@
 # 我平时唔係写 Python，今日学嗰套用唔用得着？
 
-[PowerPoint 第 44–45 页](agent-e2e-guangzhou.pptx) · [Python 报名系统嘅预演](demo-output.md#gap) · [返去项目首页](../README.md)
+[PowerPoint 第 46–47 页](agent-e2e-guangzhou.pptx) · [Python 报名系统嘅预演](demo-output.md#gap) · [返去项目首页](../README.md)
 
 小林报一次名，再交同一份表，应该攞返原本个编号。**后端用咩语言写，呢条要求都一样。** 如果报名同查名单嘅接口、资料格式照旧，pytest 可以照旧交表、查名单、对编号。打包、启动服务、拎返覆盖率档案嗰部分就要跟住改。
 
@@ -104,4 +104,4 @@ go tool covdata percent -i=first,retry
 
 我另外用四个细程序试过喺退出之前攞记录。同一个 pytest 测试分别试首次报名同重交，4 种语言共 8 个情况全部通过。呢个实验只验证收到嘅编号同对应记录读唔读到。上面普通 Rust 执行档正常退出写记录，唔需要喺代码加任何收集指令。
 
-第 20–24 页 Python 用嘅 `SIGUSR1` 同测试名，係今次 coverage.py 同 pytest 嘅配合。换咗后端，唔好假设发同一个信号就会出报告，亦唔好假设原始档案自动带埋 pytest 测试名。
+第 21–25 页 Python 用嘅 `SIGUSR1` 同测试名，係今次 coverage.py 同 pytest 嘅配合。换咗后端，唔好假设发同一个信号就会出报告，亦唔好假设原始档案自动带埋 pytest 测试名。

@@ -27,13 +27,20 @@ uv run --locked demo.py prepare
 
 Floci 要用本机 Docker socket 开 Lambda。请喺自己信任嘅开发机用本机 Docker，确保 Docker 可以读到项目、临时目录同模型缓存。唔好将 socket 暴露畀其他人。第一次预演要留时间畀镜像构建，台上会复用 Docker 缓存。
 
-## 跟第 35 页试一次
+## 跟住投影片睇两段 code
+
+第 18 页同第 28 页净係睇 code。直接打开下面嘅档案，唔使开 Docker。
+
+- **第 18 页**　喺 [floci.py](tests/fixtures/floci.py) 搵 `floci_internal_url`，再喺 [lambdas.py](tests/fixtures/lambdas.py) 搵 `AWS_ENDPOINT_URL`。开 Lambda 嗰阵就畀咗佢个地址，报名程式照用平时嗰套 AWS SDK。
+- **第 28 页**　喺 [lambdas.py](tests/fixtures/lambdas.py) 同 [pyproject.toml](pyproject.toml) 搵 `COVERAGE_CONTEXT`。pytest 将测试名传入 Lambda，coverage.py 将个名记喺执行过嘅代码隔篱。
+
+## 跟第 37 页试一次
 
 ```sh
 uv run --locked --offline stage.py
 ```
 
-按一次 Enter，净係跑 `fix` 呢个测试。第一次登记已经扣咗位，OpenResty 拖慢回复，助手就交多次同一份表。对返两个编号，再睇「工具执行 2 次、名单 1 笔、剩 9 个位」。跑完会自动停。第 36 页嘅 100% 係之前跑齐 20 个测试嘅结果。
+按一次 Enter，净係跑 `fix` 呢个测试。第一次登记已经扣咗位，OpenResty 拖慢回复，助手就交多次同一份表。对返两个编号，再睇「工具执行 2 次、名单 1 笔、剩 9 个位」。跑完会自动停。第 38 页嘅 100% 係之前跑齐 20 个测试嘅结果。
 
 ## 自己试埋其他情况
 
@@ -110,4 +117,4 @@ uv run --locked --offline demo.py report
 
 ## 听日个后端唔用 Python，仲试唔试得？
 
-照旧交表、查名单、对编号。只要接口同资料格式冇变，pytest 就可以用返嗰几句检查。开服务同收覆盖率要配合返个后端。Go 同 Rust 编译时开，JavaScript（Node.js）同 Java 可以启动时开。[第 44–45 页嘅实跑方法](presentation/coverage.md)有两个细例子，编译一次，直接跑执行档就攞到记录。现场用 Python 3.14 跑一个 Lambda 重试测试，唔使装其他语言。
+照旧交表、查名单、对编号。只要接口同资料格式冇变，pytest 就可以用返嗰几句检查。开服务同收覆盖率要配合返个后端。Go 同 Rust 编译时开，JavaScript（Node.js）同 Java 可以启动时开。[第 46–47 页嘅实跑方法](presentation/coverage.md)有两个细例子，编译一次，直接跑执行档就攞到记录。现场用 Python 3.14 跑一个 Lambda 重试测试，唔使装其他语言。

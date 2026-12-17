@@ -1,6 +1,6 @@
 # 本机预演记录
 
-现场净係第 35 页跑 [fix](#fix)，按一次 Enter 就得。其余段落留畀彩排同答问。
+第 18 同 28 页只睇 code。现场净係第 37 页跑 [fix](#fix)，按一次 Enter 就得。其余段落留畀彩排同答问。
 
 Python 3.14 · Floci 2.3.0 · Docker Lambda · Qwen3 1.7B · OpenResty · coverage.py 7.17.3
 
@@ -23,7 +23,7 @@ Python 3.14 · Floci 2.3.0 · Docker Lambda · Qwen3 1.7B · OpenResty · covera
 
 ## words
 
-Floci 净係回咗句说话，助手会唔会当咗小林报名成功？  （第 18 页）
+Floci 净係回咗句说话，助手会唔会当咗小林报名成功？  （第 19 页）
 
 `uv run --locked --offline demo.py words`
 
@@ -33,7 +33,7 @@ Floci 净係回咗句说话，助手会唔会当咗小林报名成功？  （第
 
 ## model
 
-Qwen 话要帮小林留位，咁就报咗名？  （第 18 页）
+Qwen 话要帮小林留位，咁就报咗名？  （第 19 页）
 
 `uv run --locked --offline demo.py model`
 
@@ -50,7 +50,7 @@ Qwen 话要帮小林留位，咁就报咗名？  （第 18 页）
 
 ## gap
 
-17 个测试过晒。交多次同一份表，攞唔攞得返原本个编号？  （第 25 页）
+17 个测试过晒。交多次同一份表，攞唔攞得返原本个编号？  （第 26 页）
 
 `uv run --locked --offline demo.py gap`
 
@@ -72,7 +72,7 @@ TOTAL               152      2     18      1  98.24%
 
 ## restart
 
-第一次报咗名但收唔到回复，换个 Lambda 再交，个报名编号会唔会变？  （第 26 页）
+第一次报咗名但收唔到回复，换个 Lambda 再交，个报名编号会唔会变？  （第 27 页）
 
 `uv run --locked --offline demo.py restart`
 
@@ -87,7 +87,7 @@ booking.py 第 99 行  |  1 ctx
 
 ## timeouts
 
-登记之前同登记之后先至超时，助手再交一次，最后各扣咗几个位？  （第 31 页）
+登记之前同登记之后先至超时，助手再交一次，最后各扣咗几个位？  （第 33 页）
 
 `uv run --locked --offline demo.py timeouts`
 
@@ -103,7 +103,7 @@ booking.py 第 99 行  |  1 ctx
 
 ## bug
 
-小林只撳过一次确认。助手等唔到回复，再交表会唔会扣多咗个位？  （第 32 页）
+小林只撳过一次确认。助手等唔到回复，再交表会唔会扣多咗个位？  （第 34 页）
 
 `uv run --locked --offline demo.py bug`
 
@@ -123,7 +123,7 @@ FAILED tests/test_recovery.py::test_retry_reserves_one_seat[timeout-after-commit
 
 ## fix
 
-助手用返同一份表嘅确认号，再交一次会唔会扣多咗个位？  （第 35 页）
+助手用返同一份表嘅确认号，再交一次会唔会扣多咗个位？  （第 37 页）
 
 `uv run --locked --offline demo.py fix`
 
@@ -140,7 +140,7 @@ booking.py 第 99 行  |  1 ctx
 
 ## report
 
-20 个测试全部通过，代码覆盖率有 100%，计咗边啲代码？  （第 36 页）
+20 个测试全部通过，代码覆盖率有 100%，计咗边啲代码？  （第 38 页）
 
 `uv run --locked --offline demo.py report`
 
@@ -163,7 +163,7 @@ booking.py 第 99 行  |  3 ctx
 
 ## wrong
 
-小林只报咗一次名，仲有 9 个位。点解佢有门票都入唔到场？  （第 39 页）
+小林只报咗一次名，仲有 9 个位。点解佢有门票都入唔到场？  （第 41 页）
 
 `uv run --locked --offline demo.py wrong`
 
@@ -181,11 +181,11 @@ FAILED tests/test_recovery.py::test_fresh_lambda_recovers_booking_after_commit[t
 TOTAL               152      0     18      0  100.00%
 ```
 
-呢轮第 39 页放大咗写入后超时嗰个例子。名单记住 `66675d3b…`，小林收到 `12f4fa9f…`。全部语句同分支都有执行，仍然有三个测试捉到派错编号。独立跑嘅退出码係 1。
+呢轮第 41 页放大咗写入后超时嗰个例子。名单记住 `66675d3b…`，小林收到 `12f4fa9f…`。全部语句同分支都有执行，仍然有三个测试捉到派错编号。独立跑嘅退出码係 1。
 
 ## tickets
 
-入场扫两次，退飞又撳两次，个系统会点处理？  （第 41 页）
+入场扫两次，退飞又撳两次，个系统会点处理？  （第 43 页）
 
 `uv run --locked --offline demo.py tickets`
 
@@ -217,7 +217,7 @@ TOTAL               152      0     18      0  100.00%
 
 ## refactor
 
-报名程式入面改咗个函数名，原本嗰 20 个测试使唔使改？  （第 43 页）
+报名程式入面改咗个函数名，原本嗰 20 个测试使唔使改？  （第 45 页）
 
 `uv run --locked --offline demo.py refactor`
 
