@@ -15,7 +15,9 @@ from testcontainers.core.wait_strategies import HttpWaitStrategy
 
 @pytest.fixture(scope="session")
 def floci_container(
-    docker_network: Network, session_id: str, model_internal_url: str
+    docker_network: Network,
+    session_id: str,
+    model_internal_url: str,
 ) -> Iterator[DockerContainer]:
     """Run pinned Floci with access to Docker for its real Lambda runtimes."""
     name = f"floci-booking-{session_id}"
@@ -34,7 +36,10 @@ def floci_container(
         .with_env("FLOCI_DOCKER_RESOURCE_NAMESPACE", session_id)
         .with_env("FLOCI_DNS_CONTAINER_FALLBACK_ENABLED", "false")
         .with_env("FLOCI_SERVICES_BEDROCK_RUNTIME_BACKEND", "proxy")
-        .with_env("FLOCI_SERVICES_BEDROCK_RUNTIME_PROXY_URL", model_internal_url)
+        .with_env(
+            "FLOCI_SERVICES_BEDROCK_RUNTIME_PROXY_URL",
+            model_internal_url,
+        )
         .with_env("FLOCI_SERVICES_BEDROCK_RUNTIME_PROXY_PASSTHROUGH", "true")
     )
     # Docker's loopback-only binding is wider than the Testcontainers port annotation.

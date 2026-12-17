@@ -19,14 +19,19 @@ def test_one_confirmation_takes_one_seat(
     # Submit the confirmed request and read the receipt.
     event = {"confirmation_id": "confirmed-1", "prompt": "我确认报名，帮我留一个位。"}
     response = lambda_client.invoke(
-        FunctionName=booking_function, Payload=json.dumps(event)
+        FunctionName=booking_function,
+        Payload=json.dumps(event),
     )
     result = cast(dict[str, JsonValue], json.loads(response["Payload"].read()))
 
     assert "FunctionError" not in response, result
 
     # Read the organiser's list without going through the agent.
-    items = dynamodb_client.scan(TableName=bookings_table, ConsistentRead=True)["Items"]
+    page = dynamodb_client.scan(
+        TableName=bookings_table,
+        ConsistentRead=True,
+    )
+    items = page["Items"]
     (capacity,) = [row["remaining"] for row in items if "remaining" in row]
     assert "N" in capacity
     remaining = int(capacity["N"])

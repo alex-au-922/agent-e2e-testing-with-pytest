@@ -23,26 +23,34 @@ def lambda_image(
     """Build one instrumented Lambda image from an inline Dockerfile."""
     build_dir = tmp_path_factory.mktemp("lambda_build")
     (build_dir / "Dockerfile").write_text(
-        textwrap.dedent(r"""
-            FROM public.ecr.aws/lambda/python:3.14@sha256:fc4e15a5e09e2c9b6184810ea0fdc87afe1c1c734c98cbe27d739a35c3f15e7e AS base
+        textwrap.dedent(
+            r"""
+                FROM public.ecr.aws/lambda/python:3.14@sha256:fc4e15a5e09e2c9b6184810ea0fdc87afe1c1c734c98cbe27d739a35c3f15e7e AS base
 
-            FROM ghcr.io/astral-sh/uv:0.9.2@sha256:6dbd7c42a9088083fa79e41431a579196a189bcee3ae68ba904ac2bf77765867 AS uv
-            FROM base AS builder
-            COPY --from=uv /uv /usr/local/bin/uv
-            COPY pyproject.toml uv.lock /build/
-            WORKDIR /build
-            RUN uv export --frozen --no-dev --group runtime --format requirements-txt --output-file /tmp/requirements.txt \
-                && uv pip install --python /var/lang/bin/python3 --target /packages --require-hashes --requirements /tmp/requirements.txt
+                FROM ghcr.io/astral-sh/uv:0.9.2@sha256:6dbd7c42a9088083fa79e41431a579196a189bcee3ae68ba904ac2bf77765867 AS uv
+                FROM base AS builder
+                COPY --from=uv /uv /usr/local/bin/uv
+                COPY pyproject.toml uv.lock /build/
+                WORKDIR /build
+                RUN uv export --frozen --no-dev --group runtime --format requirements-txt --output-file /tmp/requirements.txt \
+                    && uv pip install --python /var/lang/bin/python3 --target /packages --require-hashes --requirements /tmp/requirements.txt
 
-            FROM base
-            COPY --from=builder /packages ${LAMBDA_TASK_ROOT}/
-            COPY pyproject.toml /build/pyproject.toml
-            ENV AWS_EXECUTION_ENV=AWS_Lambda_python3.14 \
-                COVERAGE_FILE=/tmp/coverage/.coverage OTEL_SDK_DISABLED=true
-            COPY src /var/task/src
-            WORKDIR /var/task
-            ENTRYPOINT ["/var/lang/bin/python3", "-m", "coverage", "run", "--rcfile=/build/pyproject.toml", "--save-signal=USR1", "-m", "awslambdaric"]
-        """).strip()
+                FROM base
+                COPY --from=builder /packages ${LAMBDA_TASK_ROOT}/
+                COPY pyproject.toml /build/pyproject.toml
+                ENV AWS_EXECUTION_ENV=AWS_Lambda_python3.14 \
+                    COVERAGE_FILE=/tmp/coverage/.coverage OTEL_SDK_DISABLED=true
+                COPY src /var/task/src
+                WORKDIR /var/task
+                ENTRYPOINT [ \
+                    "/var/lang/bin/python3", \
+                    "-m", "coverage", "run", \
+                    "--rcfile=/build/pyproject.toml", \
+                    "--save-signal=USR1", \
+                    "-m", "awslambdaric" \
+                ]
+            """,
+        ).strip()
         + "\n"
     )
     shutil.copytree(

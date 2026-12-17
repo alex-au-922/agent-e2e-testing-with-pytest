@@ -15,7 +15,13 @@ from testcontainers.core.container import DockerContainer
 from testcontainers.core.wait_strategies import HttpWaitStrategy
 
 
-@pytest.mark.parametrize("fault", ["timeout-before-commit", "timeout-after-commit"])
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "timeout-before-commit",
+        "timeout-after-commit",
+    ],
+)
 def test_retry_reserves_one_seat(
     lambda_client: LambdaClient,
     booking_function: str,
@@ -28,46 +34,51 @@ def test_retry_reserves_one_seat(
     """A timeout on either side of the write must cost the caller just one seat."""
     # Load this test's timeout rule before submitting the booking.
     fault_lua.write_text(
-        dedent(f"""\
-            local fault = "{fault}"
-            local injected = false
+        dedent(
+            f"""\
+                local fault = "{fault}"
+                local injected = false
 
-            return function()
-                local target = ngx.req.get_headers()["X-Amz-Target"]
-                if injected or ngx.req.is_internal()
-                    or target ~= "DynamoDB_20120810.TransactWriteItems" then
-                    return
-                end
-                injected = true
+                return function()
+                    local target = ngx.req.get_headers()["X-Amz-Target"]
+                    if injected or ngx.req.is_internal()
+                        or target ~= "DynamoDB_20120810.TransactWriteItems" then
+                        return
+                    end
+                    injected = true
 
-                if fault == "timeout-before-commit" then
-                    ngx.log(ngx.NOTICE, fault, ": first write held at OpenResty")
+                    if fault == "timeout-before-commit" then
+                        ngx.log(ngx.NOTICE, fault, ": first write held at OpenResty")
+                        ngx.sleep(4)
+                        return ngx.exit(504)
+                    end
+
+                    ngx.req.read_body()
+                    local body = ngx.req.get_body_data()
+                    local response = ngx.location.capture(
+                        "/",
+                        {{
+                            method = ngx.HTTP_POST,
+                            body = body,
+                        }}
+                    )
+                    if response.status ~= 200 then
+                        return ngx.exit(response.status)
+                    end
+
+                    -- Only record a receipt once the transaction has succeeded.
+                    local request = require("cjson").decode(body)
+                    for _, action in ipairs(request.TransactItems) do
+                        if action.Put then
+                            ngx.log(ngx.NOTICE, fault, ": saved ", action.Put.Item.booking_id.S)
+                        end
+                    end
                     ngx.sleep(4)
-                    return ngx.exit(504)
-                end
-
-                ngx.req.read_body()
-                local body = ngx.req.get_body_data()
-                local response = ngx.location.capture("/", {{
-                    method = ngx.HTTP_POST,
-                    body = body,
-                }})
-                if response.status ~= 200 then
+                    ngx.print(response.body)
                     return ngx.exit(response.status)
                 end
-
-                -- Only record a receipt once the transaction has succeeded.
-                local request = require("cjson").decode(body)
-                for _, action in ipairs(request.TransactItems) do
-                    if action.Put then
-                        ngx.log(ngx.NOTICE, fault, ": saved ", action.Put.Item.booking_id.S)
-                    end
-                end
-                ngx.sleep(4)
-                ngx.print(response.body)
-                return ngx.exit(response.status)
-            end
-        """)
+            """,
+        )
     )
     fault_proxy_container.get_wrapped_container().restart()
     HttpWaitStrategy(8080, "/health").for_status_code(200).wait_until_ready(
@@ -131,16 +142,18 @@ def test_two_timeouts_stop_without_a_receipt(
     """Repeated timeouts must not lead to an invented receipt or endless retries."""
     # Delay both writes before they reach DynamoDB.
     fault_lua.write_text(
-        dedent("""\
-            return function()
-                local target = ngx.req.get_headers()["X-Amz-Target"]
-                if target == "DynamoDB_20120810.TransactWriteItems" then
-                    ngx.log(ngx.NOTICE, "timeout-twice: held at OpenResty")
-                    ngx.sleep(4)
-                    return ngx.exit(504)
+        dedent(
+            """\
+                return function()
+                    local target = ngx.req.get_headers()["X-Amz-Target"]
+                    if target == "DynamoDB_20120810.TransactWriteItems" then
+                        ngx.log(ngx.NOTICE, "timeout-twice: held at OpenResty")
+                        ngx.sleep(4)
+                        return ngx.exit(504)
+                    end
                 end
-            end
-        """)
+            """,
+        )
     )
     fault_proxy_container.get_wrapped_container().restart()
     HttpWaitStrategy(8080, "/health").for_status_code(200).wait_until_ready(
@@ -176,8 +189,9 @@ def test_fresh_lambda_recovers_booking_after_commit(
     first, second = booking_functions
     event = {"confirmation_id": "confirmed-1", "prompt": "我确认报名，帮我留一个位。"}
     response = lambda_client.invoke(FunctionName=first, Payload=json.dumps(event))
+    assert response["StatusCode"] == 200
+    assert "FunctionError" not in response, response["Payload"].read()
     response["Payload"].close()
-    assert response["StatusCode"] == 200 and "FunctionError" not in response
 
     # Read the original ID from the list before submitting the request again.
     items = dynamodb_client.scan(TableName=bookings_table, ConsistentRead=True)["Items"]

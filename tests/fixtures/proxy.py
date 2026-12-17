@@ -19,46 +19,50 @@ def fault_proxy_image(
     """Build OpenResty from inline Dockerfile and nginx configuration text."""
     build_dir = tmp_path_factory.mktemp("fault_proxy_build")
     (build_dir / "Dockerfile").write_text(
-        textwrap.dedent("""\
-            FROM openresty/openresty:1.29.2.5-1-alpine@sha256:57ff12584886d4bdcd415b52580ef194d06f361ebaeb07f9155b1af8ac957cf6
+        textwrap.dedent(
+            """\
+                FROM openresty/openresty:1.29.2.5-1-alpine@sha256:57ff12584886d4bdcd415b52580ef194d06f361ebaeb07f9155b1af8ac957cf6
 
-            COPY nginx.conf /usr/local/openresty/nginx/conf/nginx.conf
-            EXPOSE 8080
-        """)
+                COPY nginx.conf /usr/local/openresty/nginx/conf/nginx.conf
+                EXPOSE 8080
+            """,
+        )
     )
     (build_dir / "nginx.conf").write_text(
-        textwrap.dedent("""\
-            # Each test owns one worker and its mounted Lua script.
-            worker_processes 1;
-            error_log /dev/stderr notice;
+        textwrap.dedent(
+            """\
+                # Each test owns one worker and its mounted Lua script.
+                worker_processes 1;
+                error_log /dev/stderr notice;
 
-            events {}
+                events {}
 
-            http {
-                lua_package_path "/faults/?.lua;;";
-                resolver 127.0.0.11 ipv6=off;
-                log_format requests escape=json '{"method":"$request_method","path":"$uri"}';
-                access_log /dev/stdout requests;
+                http {
+                    lua_package_path "/faults/?.lua;;";
+                    resolver 127.0.0.11 ipv6=off;
+                    log_format requests escape=json '{"method":"$request_method","path":"$uri"}';
+                    access_log /dev/stdout requests;
 
-                server {
-                    listen 8080;
+                    server {
+                        listen 8080;
 
-                    location = /health {
-                        return 200 "ok";
-                    }
+                        location = /health {
+                            return 200 "ok";
+                        }
 
-                    location / {
-                        proxy_pass http://$http_host$request_uri;
-                        proxy_http_version 1.1;
-                        proxy_set_header Host $http_host;
-                        proxy_set_header Connection "";
-                        proxy_next_upstream off;
+                        location / {
+                            proxy_pass http://$http_host$request_uri;
+                            proxy_http_version 1.1;
+                            proxy_set_header Host $http_host;
+                            proxy_set_header Connection "";
+                            proxy_next_upstream off;
 
-                        access_by_lua_block { require("fault")() }
+                            access_by_lua_block { require("fault")() }
+                        }
                     }
                 }
-            }
-        """)
+            """,
+        )
     )
     with DockerImage(
         build_dir,
