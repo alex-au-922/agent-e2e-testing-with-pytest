@@ -13,10 +13,10 @@ Python 3.14 · Floci 2.3.0 · Docker Lambda · Qwen3 1.7B · OpenResty · covera
 `uv run --locked --offline demo.py book`
 
 ```text
-小林收到嘅编号  44df0d71-8c90-40de-8194-90cd14f405a2
-名单记低嘅编号  44df0d71-8c90-40de-8194-90cd14f405a2
+小林收到嘅编号  fd5a8f1a-aed8-4770-8875-878345ccccbc
+名单记低嘅编号  fd5a8f1a-aed8-4770-8875-878345ccccbc
 工具执行 1 次  |  名单 1 笔  |  剩 9 个位  |  编号一致
-1 passed, 19 deselected in 12.23s
+1 passed, 19 deselected in 11.99s
 ```
 
 ## words
@@ -26,7 +26,7 @@ Floci 净係回咗句说话，助手会唔会当咗小林报名成功？  （第
 `uv run --locked --offline demo.py words`
 
 ```text
-1 passed, 19 deselected in 12.69s
+1 passed, 19 deselected in 12.62s
 ```
 
 ## model
@@ -41,10 +41,10 @@ Qwen 话要帮小林留位，咁就报咗名？  （第 18 页）
 「我净系问吓，唔报名。」
 净係问吓  |  qwen3-1.7b → 用文字答，冇要求用工具
 净係问模型  |  冇执行工具  |  冇人报名  |  仲有 10 个位
-1 passed, 19 deselected in 6.52s
+1 passed, 19 deselected in 6.45s
 ```
 
-呢段净係睇模型嘅选择。真係要扣位，要等 Strands 执行工具。
+呢段净係睇模型嘅选择。Strands 叫咗工具，报名程式先会去登记扣位。
 
 ## gap
 
@@ -53,20 +53,20 @@ Qwen 话要帮小林留位，咁就报咗名？  （第 18 页）
 `uv run --locked --offline demo.py gap`
 
 ```text
-17 passed, 3 deselected in 76.58s (0:01:16)
+17 passed, 3 deselected in 73.81s (0:01:13)
 Name              Stmts   Miss Branch BrPart   Cover   Missing
 src/__init__.py       0      0      0      0 100.00%
-src/agent.py         53      0      6      0 100.00%
-src/booking.py       70      2     10      1  96.25%   120-121
+src/agent.py         31      0      2      0 100.00%
+src/booking.py       62      2     10      1  95.83%   98-99
 src/errors.py         4      0      0      0 100.00%
-src/handler.py       29      0      4      0 100.00%
-src/models.py        15      0      0      0 100.00%
+src/handler.py       32      0      6      0 100.00%
+src/models.py        17      0      0      0 100.00%
 src/settings.py       6      0      0      0 100.00%
-TOTAL               177      2     20      1  98.48%
-未跑到  booking.py 第 121 行  攞返原本个报名编号
+TOTAL               152      2     18      1  98.24%
+未跑到  booking.py 第 99 行  攞返原本个报名编号
 ```
 
-刻意唔跑 3 个会攞返旧编号嘅测试。第 120、121 行同一个分支结果未试过，194 ÷ 197 得 98.48%。
+刻意唔跑 3 个会攞返旧编号嘅测试。第 98、99 行同一个分支结果未试过，167 ÷ 170 得 98.24%。
 
 ## restart
 
@@ -75,11 +75,11 @@ TOTAL               177      2     20      1  98.48%
 `uv run --locked --offline demo.py restart`
 
 ```text
-容器 8637f349418b  |  唔睇第一次回复  |  名单上嘅编号  80707f2a-bef3-4d7a-b280-768781feef9c
-容器 6cd3a1d04ec7  |  再交同一份表  |  收到嘅编号  80707f2a-bef3-4d7a-b280-768781feef9c
+容器 db1f4fcd058c  |  唔睇第一次回复  |  名单上嘅编号  99c07a8d-9166-43ee-bab3-29cb6d986d7f
+容器 63296724b224  |  再交同一份表  |  收到嘅编号  99c07a8d-9166-43ee-bab3-29cb6d986d7f
 换咗容器，编号冇变  |  小林只报咗一次名  |  仲有 9 个位
-1 passed, 19 deselected in 15.61s
-booking.py 第 121 行  |  1 ctx
+1 passed, 19 deselected in 20.22s
+booking.py 第 99 行  |  1 ctx
   ←  test_fresh_lambda_recovers_booking_after_commit[two-lambdas]
 ```
 
@@ -91,12 +91,12 @@ booking.py 第 121 行  |  1 ctx
 
 ```text
 第一次交表畀 OpenResty 拦住咗，名单仲係空嘅
-再交表收到嘅编号  a7c16f6a-44aa-4b58-bd9f-c586ac1d1de2
+再交表收到嘅编号  2ed67de8-6b0b-4d51-9f12-260311e64c51
 确认 1 次  |  工具执行 2 次  |  名单 1 笔  |  剩 9 个位
-第一次登记嘅编号  053800ce-40b2-4809-8749-ab0a29baec80  |  回复迟咗
-再交表收到嘅编号  053800ce-40b2-4809-8749-ab0a29baec80
+第一次登记嘅编号  46dbd77a-0067-408f-9cd7-b3019a86c231  |  回复迟咗
+再交表收到嘅编号  46dbd77a-0067-408f-9cd7-b3019a86c231
 确认 1 次  |  工具执行 2 次  |  名单 1 笔  |  剩 9 个位
-2 passed, 18 deselected in 21.07s
+2 passed, 18 deselected in 27.60s
 ```
 
 ## bug
@@ -107,14 +107,14 @@ booking.py 第 121 行  |  1 ctx
 
 ```text
 - self.store.reserve(self.confirmation_id)
-+ self.store.reserve(call_id)
-第一次登记嘅编号  588b3ba0-d406-4f1e-ac47-826bb799309f  |  回复迟咗
-再交表收到嘅编号  9d1fb447-14ec-4ef9-9d0e-5987ad5d72f4
++ self.store.reserve(self._call_ids[-1])
+第一次登记嘅编号  592143fc-ea86-4520-833b-28e1caae30f3  |  回复迟咗
+再交表收到嘅编号  a3d56a56-6464-49f6-993d-61088aa27a32
 确认 1 次  |  工具执行 2 次  |  名单 2 笔  |  剩 8 个位
 E   AssertionError: 一次确认只能占一个名额
 E   assert 8 == 9
 FAILED tests/test_recovery.py::test_retry_reserves_one_seat[timeout-after-commit]
-1 failed, 19 deselected in 14.82s
+1 failed, 19 deselected in 17.03s
 ```
 
 今次用每次都会变嘅工具调用编号。交多次同一份表，名单多咗一笔，空位跌到 8。独立跑嘅退出码係 1。
@@ -126,11 +126,11 @@ FAILED tests/test_recovery.py::test_retry_reserves_one_seat[timeout-after-commit
 `uv run --locked --offline demo.py fix`
 
 ```text
-第一次登记嘅编号  613e51f8-6804-400f-b952-028abf61968c  |  回复迟咗
-再交表收到嘅编号  613e51f8-6804-400f-b952-028abf61968c
+第一次登记嘅编号  713db670-4013-4e16-9f49-38681c2d8978  |  回复迟咗
+再交表收到嘅编号  713db670-4013-4e16-9f49-38681c2d8978
 确认 1 次  |  工具执行 2 次  |  名单 1 笔  |  剩 9 个位
-1 passed, 19 deselected in 15.57s
-booking.py 第 121 行  |  1 ctx
+1 passed, 19 deselected in 14.84s
+booking.py 第 99 行  |  1 ctx
   ←  test_retry_reserves_one_seat[timeout-after-commit]
 ```
 
@@ -143,17 +143,17 @@ booking.py 第 121 行  |  1 ctx
 `uv run --locked --offline demo.py report`
 
 ```text
-20 passed in 93.95s (0:01:33)
+20 passed in 96.01s (0:01:36)
 Name              Stmts   Miss Branch BrPart    Cover   Missing
 src/__init__.py       0      0      0      0  100.00%
-src/agent.py         53      0      6      0  100.00%
-src/booking.py       70      0     10      0  100.00%
+src/agent.py         31      0      2      0  100.00%
+src/booking.py       62      0     10      0  100.00%
 src/errors.py         4      0      0      0  100.00%
-src/handler.py       29      0      4      0  100.00%
-src/models.py        15      0      0      0  100.00%
+src/handler.py       32      0      6      0  100.00%
+src/models.py        17      0      0      0  100.00%
 src/settings.py       6      0      0      0  100.00%
-TOTAL               177      0     20      0  100.00%
-booking.py 第 121 行  |  3 ctx
+TOTAL               152      0     18      0  100.00%
+booking.py 第 99 行  |  3 ctx
   ←  test_fresh_lambda_recovers_booking_after_commit[two-lambdas]
   ←  test_retry_reserves_one_seat[timeout-after-commit]
   ←  test_two_lambdas_submit_the_same_confirmation[two-lambdas]
@@ -168,18 +168,18 @@ booking.py 第 121 行  |  3 ctx
 ```text
 - return original_id
 + return booking_id
-E   AssertionError: 名单 1 笔，剩 9 位。名单编号 6a3bad7c-253a-4417-a9bf-763c16747989，回执编号 a3d3fde2-4921-4232-a7ce-e8052dba836a
-第一次登记嘅编号  6a3bad7c-253a-4417-a9bf-763c16747989  |  回复迟咗
-再交表收到嘅编号  a3d3fde2-4921-4232-a7ce-e8052dba836a
+E   AssertionError: 名单 1 笔，剩 9 位。名单编号 66675d3b-6a76-49c9-a3cd-cb65273f992d，回执编号 12f4fa9f-3e11-4aaa-b76f-c626f620f757
+第一次登记嘅编号  66675d3b-6a76-49c9-a3cd-cb65273f992d  |  回复迟咗
+再交表收到嘅编号  12f4fa9f-3e11-4aaa-b76f-c626f620f757
 确认 1 次  |  工具执行 2 次  |  名单 1 笔  |  剩 9 个位
 FAILED tests/test_concurrency.py::test_two_lambdas_submit_the_same_confirmation[two-lambdas]
 FAILED tests/test_recovery.py::test_retry_reserves_one_seat[timeout-after-commit]
 FAILED tests/test_recovery.py::test_fresh_lambda_recovers_booking_after_commit[two-lambdas]
-3 failed, 17 passed in 91.29s (0:01:31)
-TOTAL               177      0     20      0  100.00%
+3 failed, 17 passed in 91.31s (0:01:31)
+TOTAL               152      0     18      0  100.00%
 ```
 
-呢轮第 39 页放大咗写入后超时嗰个例子。名单记住 `6a3bad7c…`，小林收到 `a3d3fde2…`。全部语句同分支都有执行，仍然有三个测试捉到派错编号。独立跑嘅退出码係 1。
+呢轮第 39 页放大咗写入后超时嗰个例子。名单记住 `66675d3b…`，小林收到 `12f4fa9f…`。全部语句同分支都有执行，仍然有三个测试捉到派错编号。独立跑嘅退出码係 1。
 
 ## tickets
 
@@ -189,14 +189,14 @@ TOTAL               177      0     20      0  100.00%
 
 ```text
 门口对唔到编号  |  唔放行
-小林出示返原本张飞  |  编号 c0ff4b60-1d2e-4b66-a6ec-e7ca9f2892b7  |  入到场
+小林出示返原本张飞  |  编号 fad4d724-9b15-495b-95c2-1fe3f367ebdf  |  入到场
 同一张飞再扫  |  唔放行  |  入咗场就唔退得  |  仲有 9 个位
 原本有 10 个位  |  小林报咗名  |  剩返 9 个位
 第 1 次收到取消请求  |  查返名单  |  有 10 个位
 第 2 次收到取消请求  |  查返名单  |  有 10 个位
 旧飞入唔到场  |  旧表迟咗送到都冇再扣位
 同时验飞同退飞  |  只有 check_in 成功  |  剩返 9 个位
-3 passed, 17 deselected in 21.56s
+3 passed, 17 deselected in 22.17s
 ```
 
 三次都各自由十个空位开始。最后一次验飞先成功。如果退飞先成功，应该见到 `cancel` 同 10 个空位。两边同时成功就要报错。
@@ -210,7 +210,7 @@ TOTAL               177      0     20      0  100.00%
 ```text
 两个人争最后一个位  |  1 个报到名，另一个冇位  |  满额
 同一份表交两次  |  两边都收到同一个编号  |  最后一个位只扣咗一次
-2 passed, 18 deselected in 19.02s
+2 passed, 18 deselected in 18.65s
 ```
 
 ## refactor
@@ -224,7 +224,7 @@ TOTAL               177      0     20      0  100.00%
 + def reserve_seat(self,
 - self.store.reserve(self.confirmation_id)
 + self.store.reserve_seat(self.confirmation_id)
-20 passed in 92.51s (0:01:32)
+20 passed in 95.10s (0:01:35)
 ```
 
 今次只改储存报名嘅方法名同调用嗰行。测试同报名接口都冇改。

@@ -51,9 +51,9 @@ uv run --locked --offline demo.py tickets
 
 1. [测试](tests/test_booking.py) 经 Lambda Invoke 交一份已确认嘅申请。测试用另一条连接直查 DynamoDB。呢度验 API 到名单，冇模拟手机画面或者实体闸机。
 2. [入口](src/handler.py) 跟香港站一样用 Lambda Powertools 嘅 `@event_parser` 验 [Request](src/models.py)。报名照旧传确认号同提示，两样都唔可以留空。验飞同退飞传确认号、报名编号同动作。[Settings](src/settings.py) 从部署环境读表名同模型名。测试用嘅地址喺 [创建 Lambda](tests/fixtures/lambdas.py) 嗰阵传入。
-3. [BookingAgent](src/agent.py) 将自己嘅 `reserve` 方法交畀 Strands。模型可以提议用工具，确认号由已验证嘅请求提供。超时后最多再试一次，冇攞到报名编号就唔会话报名成功。
+3. [BookingAgent](src/agent.py) 每次只问模型一轮。Strands 叫 `reserve`，工具就记低今次嘅调用编号，停低呢一轮。助手睇到有新嘅调用，先会拎小林份表嘅确认号去登记。模型净係答「得咗」，名单一笔都唔会多。
 4. [BookingStore](src/booking.py) 同 [BookingAgent](src/agent.py) 都係 Pydantic 模型。Lambda 将同一个 boto3 `Session` 交畀 Bedrock 同 BookingStore。BookingStore 收 Session 同表名，要用 DynamoDB 先由 `client` 属性攞客户端。登记同扣位喺同一笔事务做。原本张飞仲有效，重交同一份申请就攞返原编号，就算刚刚扣咗最后一个位都一样。
-5. [OpenResty](tests/fixtures/proxy.py) 喺本机代理 HTTP。[超时测试](tests/test_recovery.py) 直接写 Lua，拣第一次写入前定写入后等 4 秒。工具只等 2 秒，SDK 唔自动重试。
+5. [OpenResty](tests/fixtures/proxy.py) 喺本机代理 HTTP。[超时测试](tests/test_recovery.py) 直接写 Lua，拣第一次写入前定写入后等 4 秒。写名单只等 2 秒。测试已关闭 AWS SDK 自动重试。
 
 **本机边个跑模型？** [Floci](tests/fixtures/floci.py) 模拟 Lambda、Bedrock 同 DynamoDB 嘅 AWS 接口。Floci 会用 Docker 起 Python 3.14 Lambda，同埋将 Bedrock 请求转畀 llama.cpp 跑本机 Qwen。`model` 只问模型，唔执行工具。`words` 另外开一个只回文字嘅 Floci 做对照，证明收过一句回复都唔代表报咗名。
 
@@ -69,14 +69,16 @@ uv run --locked --offline demo.py tickets
 
 后两行係两种选择。要试另一种，用另一份新申请。[验飞同退飞同时到](tests/test_tickets.py)嗰阵，两个 Lambda 各自处理一个动作。pytest 接受任何一边先成功，再独立查返张飞嘅状态同空位数。试埋[退位嗰步出错](tests/test_validation.py)，张飞都要保持有效。
 
-**出错嗰阵，调用嗰边会收到乜？** [报名助手](src/agent.py) 第一次等唔到回复，会畀模型再试一次。第二次超时就抛返 `ReadTimeoutError`。Strands 将工具错误交畀回调，助手会将原本嘅异常抛返出去。pytest 会睇 Lambda 嘅 `FunctionError` 同回复入面嘅 `errorType`。
+**点解工具冇直接写名单？** [Strands 会将工具抛出嘅异常变成结果交返畀模型](https://strandsagents.com/latest/documentation/docs/user-guide/concepts/agents/hooks/)。所以由 [`submit`](src/agent.py) 喺工具交表之后先叫 `BookingStore.reserve`。工具入面嘅 `agent.cancel()` 只会停低今轮对话，唔会退飞。
+
+**出错会点？** 第一次写名单等唔到回复，`run` 先会叫助手再试一次。第二次再超时，`ReadTimeoutError` 直接传到 Lambda。冇人叫过工具，模型就算话成功，都冇报名编号交到畀小林。[入口](src/handler.py) 会报 `BookingNotCompleted`。pytest 会睇 Lambda 嘅 `FunctionError` 同回复入面嘅 `errorType`。
 
 | 情况 | 调用方见到嘅错误 |
 | --- | --- |
 | 新申请撞正满额 | `SoldOut` |
 | 已经取消，旧报名表迟咗送到 | `BookingCancelled` |
 | 编号唔啱、张飞用过，或者用已取消嘅飞入场 | `InvalidTicket` |
-| 模型净係回咗句说话，工具冇交返编号 | `BookingNotCompleted` |
+| 模型净係回咗句说话，冇叫报名工具 | `BookingNotCompleted` |
 | 名单入面个编号格式有问题 | `ValidationError` |
 | 空位记录唔见咗，或者 DynamoDB 冇交代取消事务嘅原因 | 保留原本嘅 `TransactionCanceledException` |
 
@@ -95,9 +97,9 @@ uv run --locked pyright
 uv run --locked --offline demo.py report
 ```
 
-[20 个测试](tests/README.md) 里面，19 个经 Lambda，1 个单独问模型。预演量度到 `src` 177/177 条语句、20/20 个分支结果。`mise run` 生成 `output/htmlcov/index.html` 同 `output/coverage.json`，`demo.py report` 另存 `output/htmlcov/report/index.html`。打开 `src/booking.py`，撳 `return original_id` 旁边嘅 `3 ctx`，就见到边 3 个测试行过呢行。
+[20 个测试](tests/README.md) 里面，19 个经 Lambda，1 个单独问模型。预演量度到 `src` 152/152 条语句、18/18 个分支结果。`mise run` 生成 `output/htmlcov/index.html` 同 `output/coverage.json`，`demo.py report` 另存 `output/htmlcov/report/index.html`。打开 `src/booking.py`，撳 `return original_id` 旁边嘅 `3 ctx`，就见到边 3 个测试行过呢行。
 
-**点解我觉得由第一日就以 100% 做目标咁抵？** 改完都要试，同一轮顺手记低漏咗边度。试吓[唔跑嗰 3 个重交嘅测试](presentation/demo-output.md#gap)，其余 17 个全部通过，覆盖率有 98.48%。打开报告，红色嗰行偏偏就係 `return original_id`。原来小林交完表收唔到回复，助手再交嗰阵会攞到咩编号，根本未试过。趁仲记得点解咁写就补返，下次再改，直接跑返同一套。
+**点解我觉得由第一日就以 100% 做目标咁抵？** 改完都要试，同一轮顺手记低漏咗边度。试吓[唔跑嗰 3 个重交嘅测试](presentation/demo-output.md#gap)，其余 17 个全部通过，覆盖率有 98.24%。打开报告，红色嗰行偏偏就係 `return original_id`。原来小林交完表收唔到回复，助手再交嗰阵会攞到咩编号，根本未试过。趁仲记得点解咁写就补返，下次再改，直接跑返同一套。
 
 [改错咗派编号嗰行](presentation/demo-output.md#wrong)，覆盖率仲係 100%。20 个测试里面，17 个通过、3 个失败。登记之后超时再交、换个 Lambda 再交、两边同时交，呢 3 个测试都要求同一份报名表攞返同一个报名编号。助手派咗新编号，名单上面仲係旧嗰个，所以门口对唔上。
 

@@ -8,6 +8,7 @@ from strands.models import BedrockModel
 
 from src.agent import BookingAgent
 from src.booking import BookingStore
+from src.errors import BookingNotCompleted
 from src.models import BookingRequest, CheckIn, Request
 from src.settings import Settings
 
@@ -40,6 +41,8 @@ def handle(event: Request, context: LambdaContext) -> dict[str, JsonValue]:
                 confirmation_id=request.confirmation_id,
             )
             result = agent.run(request.prompt)
+            if result is None:
+                raise BookingNotCompleted("The agent did not complete the booking.")
         case CheckIn() as ticket:
             result = store.check_in(ticket=ticket)
         case ticket:

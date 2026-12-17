@@ -78,11 +78,11 @@
 
 **02:34–03:16**　页内按 3 下　搞清楚边个决定用工具，边个真係改到份名单。
 
-头先小林自己交表，今次佢叫个助手代佢交。小林话「我确认报名，帮我留一个位。」中间个机械人就係用 Strands 写嘅报名助手。佢喺 Lambda 入面跑，经 Bedrock 问模型下一步做乜。模型话用报名工具。去到呢度，仲有十个位。要等助手真係用咗个工具，喺 DynamoDB 登记，先至扣一个位。最后张飞嘅编号要喺名单搵得到。
+小林话「我确认报名，帮我留一个位。」Lambda 入面嘅 Strands 助手经 Bedrock 问模型下一步做乜。模型提议用 reserve。依家仲有十个位。助手叫咗工具，报名程式先会拎小林份表去登记。BookingStore 将登记同扣位一齐写入 DynamoDB。两样都做得成，先会由十个位变九个。小林攞到嘅编号，应该喺名单搵得到。
 
-**台上**　第一下停喺模型，问仲有几个位。第二下指住工具同 DynamoDB。第三下对小林收到嘅编号。呢份表只报一个位。
+**台上**　第一下停喺模型，问仲有几个位。第二下指住报名程式，讲工具交表，程式登记。第三下对小林收到嘅编号。
 
-**对照**　src/handler.py · handle · src/agent.py · BookingAgent.run、BookingAgent.reserve · src/booking.py · BookingStore.reserve
+**对照**　src/handler.py · handle · src/agent.py · BookingAgent.run、reserve、submit · src/booking.py · BookingStore.reserve
 
 ---
 
@@ -96,11 +96,11 @@
 
 ## 第 10 页　Floci 点样喺你部机模拟 AWS？
 
-**03:23–04:01**　页内按 3 下　Floci 喺本机提供三个 AWS 接口。Qwen 建议用工具，真正登记要靠报名工具写入名单。
+**03:23–04:01**　页内按 3 下　Floci 喺本机提供三个 AWS 接口。Qwen 建议用工具，报名程式负责写入名单。
 
-Floci 喺我部机模拟三个 AWS 接口。左边，pytest 扮小林，经 Lambda 嘅 Invoke 接口交表，Floci 就用 Docker 开个容器，跑返报名助手。上面，助手经 Bedrock 问模型。我部机用 llama.cpp 跑紧 Qwen3 1.7B，今次就係由佢答。下面，报名工具将资料写入 DynamoDB。留意绿色条线，pytest 唔使再问助手，自己去查名单。
+Floci 喺我部机模拟三个 AWS 接口。左边，pytest 扮小林，经 Lambda 嘅 Invoke 接口交表，Floci 就用 Docker 开个容器，跑返报名助手。上面，助手经 Bedrock 问模型。我部机用 llama.cpp 跑紧 Qwen3 1.7B，今次就係由佢答。下面，报名程式将资料写入 DynamoDB。留意绿色条线，pytest 唔使再问助手，自己去查名单。
 
-**台上**　先由左边讲到 Lambda。第一下指上面条路，Qwen 提议点做。第二下指下面，报名工具先会写入名单。第三下指绿色条线，由 pytest 查返实际结果。
+**台上**　先由左边讲到 Lambda。第一下指上面条路，Qwen 提议点做。第二下指下面，报名程式先会写入名单。第三下指绿色条线，由 pytest 查返实际结果。
 
 **对照**　src/handler.py · handle · tests/fixtures/lambdas.py · booking_functions · tests/test_booking.py · lambda_client.invoke、dynamodb_client.scan · [docs.aws.amazon.com](https://docs.aws.amazon.com/lambda/latest/dg/python-image.html) · [github.com](https://github.com/floci-io/floci/blob/2.3.0/docs/services/bedrock-runtime.md) · [huggingface.co](https://huggingface.co/Qwen/Qwen3-1.7B-GGUF) · Qwen 图标 © 2023 LobeHub，MIT 许可见 presentation/NOTICE.md
 
@@ -180,7 +180,7 @@ Floci 喺我部机模拟三个 AWS 接口。左边，pytest 扮小林，经 Lamb
 
 **07:54–08:38**　页内按 1 下　模型拣咗工具，下一步要由助手执行，名单先会变。
 
-今次净係问模型。第一句，我确认报名，帮我留一个位。Qwen 话要用 reserve。第二句，我净係问吓，唔报名。佢就用文字答。第一句收到用工具嘅要求，咁小林报咗名未？我哋停喺模型答完嗰步，执行工具嘅次数係零。pytest 查张表，零笔报名，十个位仲喺晒度。头先真正交表嗰次，係 Strands 跟住用咗工具，先至有登记。
+今次净係问模型。第一句，我确认报名，帮我留一个位。Qwen 话要用 reserve。第二句，我净係问吓，唔报名。佢就用文字答。第一句收到用工具嘅要求，咁小林报咗名未？我哋停喺模型答完嗰步，执行工具嘅次数係零。pytest 查张表，零笔报名，十个位仲喺晒度。头先真正交表嗰次，係 Strands 叫咗工具，报名程式先至去登记。
 
 **台上**　跑 model，指住 toolUse 同普通文字回复。问仲有几个位，按一下先揭结果。答问先开 words，示范 Floci 默认回文字，攞唔到编号。
 
@@ -188,7 +188,7 @@ Floci 喺我部机模拟三个 AWS 接口。左边，pytest 扮小林，经 Lamb
 
 答问用　`uv run --locked demo.py words`　[睇文字对照](demo-output.md#words)
 
-**对照**　tests/test_model.py · test_model_requests_tool_without_writing · tests/test_stub.py · test_text_only_reply_cannot_complete_booking · src/agent.py · BookingAgent.run、reserve · tests/fixtures/bedrock.py · [github.com](https://github.com/floci-io/floci/blob/2.3.0/docs/services/bedrock-runtime.md) · [huggingface.co](https://huggingface.co/Qwen/Qwen3-1.7B-GGUF) · [github.com](https://github.com/ggml-org/llama.cpp) · [strandsagents.com](https://strandsagents.com/docs/user-guide/concepts/tools/python-tools/)
+**对照**　tests/test_model.py · test_model_requests_tool_without_writing · tests/test_stub.py · test_text_only_reply_cannot_complete_booking · src/agent.py · BookingAgent.run、reserve、submit · tests/fixtures/bedrock.py · [github.com](https://github.com/floci-io/floci/blob/2.3.0/docs/services/bedrock-runtime.md) · [huggingface.co](https://huggingface.co/Qwen/Qwen3-1.7B-GGUF) · [github.com](https://github.com/ggml-org/llama.cpp) · [strandsagents.com](https://strandsagents.com/docs/user-guide/concepts/tools/python-tools/)
 
 ## 第 19 页　小林收到编号，点解仲未有覆盖率报告？
 
@@ -252,15 +252,15 @@ Floci 喺我部机模拟三个 AWS 接口。左边，pytest 扮小林，经 Lamb
 
 ## 第 25 页　17 个测试都过，点解仲有两行未试？
 
-**11:23–11:53**　页内按 2 下　第 120 同 121 行负责交返原编号。单独跑换 Lambda 嗰个测试，撳开 1 ctx 就见到个名。
+**11:23–11:53**　页内按 2 下　第 98 行读返原编号，第 99 行交返畀小林。
 
-我有二十个测试。第一轮留起三个要攞返原编号嘅测试，另外十七个过晒。但係读返原本个编号、再交返畀小林呢两行，一次都未跑过。睇红色呢句，第 121 行。跟住我净係跑换个 Lambda 再交表嗰个测试。撳开 1 ctx 就见到个测试名。虽然用咗两个 Lambda，都係同一个测试。
+我留起三个要攞返原编号嘅测试，另外十七个都过晒。上面红色两行，第一行喺名单读返原本个编号，第二行将佢交返畀小林。两行都冇行过。跟住我净係跑换个 Lambda 再交表嗰个测试。第 99 行隔离就多咗个 1 ctx。撳开，见到个测试名。虽然用咗两个 Lambda，都係同一个测试。
 
-**台上**　上图係 gap 报告第 121 行。第一下揭开 restart 报告，第二下讲 1 ctx 数测试名。下一页即场跑 restart。
+**台上**　上图係 gap 报告第 98 同 99 行。第一下揭开 restart 报告，第二下讲 1 ctx 数测试名。下一页即场跑 restart。
 
 预演或答问用　`uv run --locked demo.py gap`　[睇输出](demo-output.md#gap)
 
-**对照**　demo.py · gap、restart · output/htmlcov/gap 同 output/htmlcov/restart · src/booking.py 第 121 行。全套报告显示 3 个 context。 · [coverage.readthedocs.io](https://coverage.readthedocs.io/en/latest/contexts.html)
+**对照**　demo.py · gap、restart · output/htmlcov/gap 同 output/htmlcov/restart · src/booking.py 第 99 行。全套报告显示 3 个 context。 · [coverage.readthedocs.io](https://coverage.readthedocs.io/en/latest/contexts.html)
 
 ## 第 26 页　换个 Lambda 再交，攞唔攞得返原本个编号？
 
@@ -272,7 +272,7 @@ Floci 喺我部机模拟三个 AWS 接口。左边，pytest 扮小林，经 Lamb
 
 现场第 3 段，按 Enter　`uv run --locked demo.py restart`　[睇输出](demo-output.md#restart)
 
-**对照**　tests/test_recovery.py · test_fresh_lambda_recovers_booking_after_commit[two-lambdas] · presentation/demo-output.md · restart · output/htmlcov/restart · src/booking.py 第 121 行
+**对照**　tests/test_recovery.py · test_fresh_lambda_recovers_booking_after_commit[two-lambdas] · presentation/demo-output.md · restart · output/htmlcov/restart · src/booking.py 第 99 行
 
 ---
 
@@ -288,17 +288,17 @@ Floci 喺我部机模拟三个 AWS 接口。左边，pytest 扮小林，经 Lamb
 
 **12:41–13:07**　页内按 1 下　同样係超时，第一次可能已经扣咗位。再交同一份表，最后都只可以扣一个位。
 
-新申请撞正满额，助手就停，报返冇位。已经登记咗嗰个再交呢？就算最后一个位係佢订嘅，佢都应该攞得返张飞。连续两次超时，就将超时错误交返畀调用嗰边，唔好估成功定失败。睇中间两行，同样係收唔到回复，可以係未登记，亦可以係已经扣咗位。咁点样可以次次都试到呢两种情况？
+新申请撞正满额，就停低，报返冇位。已经登记咗嗰个再交呢？就算最后一个位係佢订嘅，佢都应该攞得返张飞。写名单第一次等唔到回复，助手先会再试一次。第二次都超时，调用嗰边就收到 ReadTimeoutError。睇中间两行，同样係收唔到回复，可以係未登记，亦可以係已经扣咗位。点样先可以次次都试到？
 
 **台上**　第一行係新申请，抛出 SoldOut。最后一行保留 ReadTimeoutError。按一下框起中间两行，两种情况各自由十个空位开始。
 
-**对照**　tests/test_booking.py · test_sold_out_booking_leaves_no_record_or_receipt · tests/test_recovery.py · test_retry_reserves_one_seat、test_two_timeouts_stop_without_a_receipt · src/agent.py · BookingAgent.reserve、_raise_tool_error、run · tests/test_concurrency.py · test_two_lambdas_submit_the_same_confirmation
+**对照**　tests/test_booking.py · test_sold_out_booking_leaves_no_record_or_receipt · tests/test_recovery.py · test_retry_reserves_one_seat、test_two_timeouts_stop_without_a_receipt · src/agent.py · BookingAgent.run、submit · tests/test_concurrency.py · test_two_lambdas_submit_the_same_confirmation · src/handler.py · 冇提出留位就报 BookingNotCompleted · src/booking.py · BookingStore.reserve
 
 ## 第 29 页　点样每次都试到「扣咗位，收唔到回复」？
 
 **13:07–13:36**　页内按 2 下　OpenResty 用 Lua 拖慢第一次写入或者回复。pytest 另行查名单，核对实际结果。
 
-人手试，你可以试足一日都撞唔到登记完先至超时。我喺报名工具同 DynamoDB 中间放个代理，叫 OpenResty。佢可以行 Lua 呢种程式语言。用几行 Lua，就拣到係份表迟啲交，定係登记完先拖慢个回复。下面条线就畀 pytest 直接查名单，唔经呢个代理。
+人手试，你可以试足一日都撞唔到登记完先至超时。我喺报名程式同 DynamoDB 中间放个代理，叫 OpenResty。佢可以行 Lua 呢种程式语言。用几行 Lua，就拣到係份表迟啲交，定係登记完先拖慢个回复。下面条线就畀 pytest 直接查名单，唔经呢个代理。
 
 **台上**　第一下指住 pytest 直接查表，第二下指住两种情况嘅参数。同一个测试，用两种情况各跑一次。
 
@@ -318,25 +318,25 @@ Floci 喺我部机模拟三个 AWS 接口。左边，pytest 扮小林，经 Lamb
 
 **14:09–14:42**　页内按 3 下　第一次冇交到份表，第二次先至真係扣位。
 
-报名工具只肯等两秒。第一次交表畀 OpenResty 拦住，等足四秒，最后都冇交去 Floci。两秒一到，报名工具已经话等唔切。嗰阵十个位仲喺度。助手再交，OpenResty 认得第一次拦过喇，今次就放行。小林呢个时候先至报到名，十个位变九个。
+报名程式只肯等两秒。第一次交表畀 OpenResty 拦住，等足四秒，最后都冇交去 Floci。两秒一到，报名程式已经话等唔切。嗰阵十个位仲喺度。助手再交，OpenResty 认得第一次拦过喇，今次就放行。小林呢个时候先至报到名，十个位变九个。
 
-**台上**　第一下讲只拦住第一次写入。第二下讲工具等两秒，OpenResty 拖四秒，名单仲有十个位。第三下先讲再交嘅结果。两次请求可以有一段时间重叠。
+**台上**　第一下讲只拦住第一次写入。第二下讲程式等两秒，OpenResty 拖四秒，名单仲有十个位。第三下先讲再交嘅结果。两次请求可以有一段时间重叠。
 
 预演或答问用　`uv run --locked demo.py timeouts`　[睇输出](demo-output.md#timeouts)
 
-**对照**　tests/test_recovery.py · timeout-before-commit。Lua 节录，略去只拦第一次写入嘅判断、日志同登记后拖慢回复嘅部分。 · src/handler.py · read_timeout=2 · tests/fixtures/lambdas.py · AWS_MAX_ATTEMPTS = 1
+**对照**　tests/test_recovery.py · timeout-before-commit。Lua 节录，略去只拦第一次写入嘅判断、日志同登记后拖慢回复嘅部分。 · src/booking.py · BookingStore.client，read_timeout=2 · tests/fixtures/lambdas.py · AWS_MAX_ATTEMPTS = 1
 
 ## 第 32 页　登记后超时　第一次已经扣咗位
 
 **14:42–15:25**　页内按 3 下　今次特登将重交当新报名。第一次已经扣咗一个位，重交再扣多一个，pytest 即刻报错。
 
-今次我调转做，畀第一份表去到 Floci。收到 200，已经登记咗，十个位变咗九个。OpenResty 扣住个回复，等四秒先覆，报名工具只等两秒，所以助手又交多次。依家试一个我特登改错嘅版本。小林撳一次，估吓仲有几个位？睇终端，应该係九，点解得返八嘅？
+今次我调转做，畀第一份表去到 Floci。收到 200，已经登记咗，十个位变咗九个。OpenResty 扣住个回复，等四秒先覆，报名程式只等两秒，所以助手又交多次。依家试一个我特登改错嘅版本。小林撳一次，估吓仲有几个位？睇终端，应该係九，点解得返八嘅？
 
 **台上**　跑 bug。第一下指住 Floci 成功登记。第二下指出迟四秒先覆。见到 assert 8 == 9，先按第三下揭开错误结果。
 
 现场第 4 段，按 Enter　`uv run --locked demo.py bug`　[睇输出](demo-output.md#bug)
 
-**对照**　tests/test_recovery.py · 登记后超时嘅 Lua 节录。略去读取请求同写入日志，合并请求参数做一行。 · demo.py · bug 喺副本将 self.confirmation_id 换成 call_id。 · presentation/demo-output.md · bug
+**对照**　tests/test_recovery.py · 登记后超时嘅 Lua 节录。略去读取请求同写入日志，合并请求参数做一行。 · demo.py · bug 喺副本用 self._call_ids[-1] 取代 self.confirmation_id。 · presentation/demo-output.md · bug
 
 ---
 
@@ -348,15 +348,15 @@ Floci 喺我部机模拟三个 AWS 接口。左边，pytest 扮小林，经 Lamb
 
 **台上**　请台下估吓，应该用边个编号认返份表。
 
-## 第 34 页　要认返同一份表，就用份表嘅确认号
+## 第 34 页　认返同一份报名表，要用边个编号？
 
-**15:33–16:15**　页内按 2 下　分得清工具执行咗几次，同小林报咗几次名。
+**15:33–16:15**　页内按 2 下　交两次表，工具嘅调用编号有两个。认返同一份表，要用确认号。
 
-小林只撳过一次确认，份表有个确认号。助手第一次交表，十个位变九个。等唔到回复，助手再叫多次工具。睇上面，call_id 係今次用工具嘅编号，每次都会变。我用咗佢去认份表，系统就以为有两份表，扣到剩八个。下面我改用份表嘅 confirmation_id。同一份表再交，确认号冇变，系统就知报咗名，畀返原本个报名编号小林。确认号用嚟认返份表，报名编号先係小林入场用嗰个。
+上面头几行，助手问完模型，睇吓有冇新嘅工具调用。净係答咗一句说话，程式就唔会写名单。睇红框，呢度个负一即係拎最后一次调用嘅编号。第一次交表，十个位变九个。超时再交，调用编号变咗，程式以为又多一份报名，剩返八个。下面改用小林撳确认嗰阵份表嘅确认号。同一份表再交，确认号冇变，就可以攞返第一次登记嗰个报名编号。
 
-**台上**　第一下指 call_id，助手每次叫工具都会有个新编号。第二下揭开 confirmation_id，份表嘅确认号冇变。指住 10、9、9，再跑返同一个超时测试。
+**台上**　第一下指住 _call_ids[-1]，讲每次叫工具都会有个新编号。第二下揭开 confirmation_id，指住 10、9、9。下一页再跑返同一个超时测试。
 
-**对照**　src/agent.py · BookingAgent.reserve。节录时省略纪录调用编号同限制只重试一次嘅几行。上面係 bug 版本，下面係原本嗰行。 · src/booking.py · BookingStore.reserve · tests/test_recovery.py · test_retry_reserves_one_seat。比较两次工具编号、名单同报名编号。
+**对照**　src/agent.py · BookingAgent.submit 节录。reserve 记低工具调用编号，submit 用份表嘅确认号写入名单。 · demo.py · variant 嘅 bug 同正常版只差写入时用边个编号。 · src/booking.py · BookingStore.reserve · tests/test_recovery.py · test_retry_reserves_one_seat
 
 ## 第 35 页　改用份表嘅确认号，仲会唔会扣多一个位？
 
@@ -370,13 +370,13 @@ Floci 喺我部机模拟三个 AWS 接口。左边，pytest 扮小林，经 Lamb
 
 **对照**　tests/test_recovery.py · test_retry_reserves_one_seat[timeout-after-commit] · presentation/demo-output.md · bug、fix
 
-## 第 36 页　由 98.48% 到 100%，补返边个情况？
+## 第 36 页　由 98.24% 到 100%，补返边个情况？
 
 **16:54–17:23**　页内按 1 下　补返三个测试，就试到读返原编号、再交返畀小林嗰两行。
 
-第一轮十七个都过，但係漏咗两句同一个分支。加返登记后超时、换个 Lambda 再交、同一份表两边同时交。二十个测试都过晒。睇返第 121 行，依家有三个测试攞过原编号。呢个一百巴仙计嘅係我自己写嗰部分 Python。个模型听唔听得明另一种讲法，要另外试。
+第一轮十七个都过，但係漏咗两句同一个分支。加返登记后超时、换个 Lambda 再交、同一份表两边同时交。二十个测试都过晒。睇返第 99 行，依家有三个测试攞过原编号。呢个一百巴仙计嘅係我自己写嗰部分 Python。个模型听唔听得明另一种讲法，要另外试。
 
-**台上**　第一轮 175 条语句加 19 个分支结果，194 除 197。第二轮 177 条语句加 20 个分支结果，197 除 197。按一下讲第 121 行嘅 3 ctx。
+**台上**　第一轮 150 条语句加 17 个分支结果，167 除 170。第二轮 152 条语句加 18 个分支结果，170 除 170。按一下讲第 99 行嘅 3 ctx。
 
 预演或答问用　`uv run --locked demo.py report`　[睇输出](demo-output.md#report)
 
@@ -406,9 +406,9 @@ Floci 喺我部机模拟三个 AWS 接口。左边，pytest 扮小林，经 Lamb
 
 **18:02–19:46**　页内按 2 下　净係数人数同空位，睇唔出小林收到嘅编号啱唔啱。
 
-返去开场嗰个电话。个客话，小林喺门口，有张飞都入唔到场。究竟边度出咗事？我特登改错咗一行，睇吓头先嗰啲测试捉唔捉到。第一次登记成功，回复未返到，助手又交咗一次。名单得一个小林，仲有九个位。有冇问题？如果我做完净係数一数，就会以为可以交货。睇吓门口份名单，编号係 6a3b 开头。小林手机嗰个呢？a3d3 开头。名单冇呢个编号，门口点会验到？原来助手第二次交表嗰阵，程式畀咗个新编号佢，冇攞返原本嗰个。唔使叫小林报多次，核对返资料，搵返登记嗰个编号就得。咁边一行测试捉到呢个错？
+返去开场嗰个电话。个客话，小林喺门口，有张飞都入唔到场。究竟边度出咗事？我特登改错咗一行，睇吓头先嗰啲测试捉唔捉到。第一次登记成功，回复未返到，助手又交咗一次。名单得一个小林，仲有九个位。有冇问题？如果我做完净係数一数，就会以为可以交货。睇吓门口份名单，编号係 6667 开头。小林手机嗰个呢？12f4 开头。名单冇呢个编号，门口点会验到？原来助手第二次交表嗰阵，程式畀咗个新编号佢，冇攞返原本嗰个。唔使叫小林报多次，核对返资料，搵返登记嗰个编号就得。咁边一行测试捉到呢个错？
 
-**台上**　到呢页即刻按 Enter 跑 wrong。等紧嗰阵打开正常版报告第 121 行嘅 3 ctx，讲返嗰三个测试。第一下对比画面两个预演编号，第二下解释点解门口搵唔到。下一页睇埋断言，跑完先返终端对同一轮嘅两个编号。
+**台上**　到呢页即刻按 Enter 跑 wrong。等紧嗰阵打开正常版报告第 99 行嘅 3 ctx，讲返嗰三个测试。第一下对比画面两个预演编号，第二下解释点解门口搵唔到。下一页睇埋断言，跑完先返终端对同一轮嘅两个编号。
 
 现场第 6 段，按 Enter　`uv run --locked demo.py wrong`　[睇输出](demo-output.md#wrong)
 

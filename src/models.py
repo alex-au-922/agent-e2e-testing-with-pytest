@@ -1,6 +1,13 @@
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel, StringConstraints
+from pydantic import (
+    AliasPath,
+    BaseModel,
+    ConfigDict,
+    Field,
+    RootModel,
+    StringConstraints,
+)
 
 NonEmptyString = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
@@ -38,11 +45,15 @@ class Request(RootModel[BookingRequest | CheckIn | CancelBooking]):
 class BookingRecord(BaseModel):
     """A stored reservation. Its DynamoDB key stays out of the public receipt."""
 
-    model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
+    model_config = ConfigDict(
+        strict=True, extra="forbid", frozen=True, validate_by_name=True
+    )
 
-    pk: NonEmptyString = Field(exclude=True)
-    booking_id: NonEmptyString
-    status: Literal["RESERVED", "CHECKED_IN", "CANCELLED"]
+    pk: NonEmptyString = Field(validation_alias=AliasPath("pk", "S"), exclude=True)
+    booking_id: NonEmptyString = Field(validation_alias=AliasPath("booking_id", "S"))
+    status: Literal["RESERVED", "CHECKED_IN", "CANCELLED"] = Field(
+        validation_alias=AliasPath("status", "S")
+    )
 
 
 class BookingResult(BaseModel):

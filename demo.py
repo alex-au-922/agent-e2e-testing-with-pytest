@@ -46,7 +46,7 @@ def variant(destination: Path, name: str) -> None:
         shutil.copyfile(ROOT / name_of_file, destination / name_of_file)
     call = "self.store.reserve(self.confirmation_id)"
     if name == "bug":
-        changes = [("agent.py", call, "self.store.reserve(call_id)")]
+        changes = [("agent.py", call, "self.store.reserve(self._call_ids[-1])")]
     elif name == "wrong":
         changes = [("booking.py", "return original_id", "return booking_id")]
     else:

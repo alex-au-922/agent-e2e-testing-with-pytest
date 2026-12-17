@@ -60,4 +60,4 @@ Docker 可以将两个 tag 指向同一个镜像 ID，Testcontainers 收尾时�
 
 预演用 Python 3.14、Floci 2.3.0、coverage.py 7.17.3 同 sysmon。镜像同依赖跟仓库锁定版本。完整结果见[实跑记录](../presentation/demo-output.md)。
 
-完整报告入面，`src/booking.py` 有 4 行标作 excluded，係 `if TYPE_CHECKING:`、两行类型提示专用嘅导入同前面嘅空行。项目冇自订排除规则。177 条可执行语句每条都可以搵返相应嘅 pytest 测试名。
+完整报告入面，`src/booking.py` 有 3 行标作 excluded，係 `if TYPE_CHECKING:`、导入 `DynamoDBClient` 嗰行同前面嘅空行。项目冇自订排除规则。152 条可执行语句每条都可以搵返相应嘅 pytest 测试名。

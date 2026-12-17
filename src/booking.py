@@ -1,8 +1,6 @@
-from collections.abc import Mapping
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
-from boto3.dynamodb.types import TypeDeserializer, TypeSerializer
 from boto3.session import Session
 from botocore.config import Config
 from botocore.exceptions import ClientError
@@ -13,24 +11,6 @@ from src.models import BookingRecord, Ticket
 
 if TYPE_CHECKING:
     from mypy_boto3_dynamodb import DynamoDBClient
-    from mypy_boto3_dynamodb.type_defs import AttributeValueTypeDef
-
-
-def _values(values: Mapping[str, str | int]) -> dict[str, "AttributeValueTypeDef"]:
-    """Encode Python values for the low-level DynamoDB API."""
-    serializer = TypeSerializer()
-    return {name: serializer.serialize(value) for name, value in values.items()}
-
-
-def _record(item: Mapping[str, object]) -> BookingRecord:
-    """Validate the stored receipt before returning it to a caller."""
-    deserializer = TypeDeserializer()
-    return BookingRecord.model_validate(
-        {
-            name: deserializer.deserialize(cast("AttributeValueTypeDef", value))
-            for name, value in item.items()
-        }
-    )
 
 
 class CancellationReason(BaseModel):
@@ -84,13 +64,11 @@ class BookingStore(BaseModel):
                     {
                         "Put": {
                             "TableName": self.table_name,
-                            "Item": _values(
-                                {
-                                    "pk": f"booking#{confirmation_id}",
-                                    "booking_id": booking_id,
-                                    "status": "RESERVED",
-                                }
-                            ),
+                            "Item": {
+                                "pk": {"S": f"booking#{confirmation_id}"},
+                                "booking_id": {"S": booking_id},
+                                "status": {"S": "RESERVED"},
+                            },
                             "ConditionExpression": "attribute_not_exists(pk)",
                             "ReturnValuesOnConditionCheckFailure": "ALL_OLD",
                         },
@@ -98,10 +76,10 @@ class BookingStore(BaseModel):
                     {
                         "Update": {
                             "TableName": self.table_name,
-                            "Key": _values({"pk": "capacity"}),
+                            "Key": {"pk": {"S": "capacity"}},
                             "UpdateExpression": "SET remaining = remaining - :one",
                             "ConditionExpression": "remaining >= :one",
-                            "ExpressionAttributeValues": _values({":one": 1}),
+                            "ExpressionAttributeValues": {":one": {"N": "1"}},
                             "ReturnValuesOnConditionCheckFailure": "ALL_OLD",
                         },
                     },
@@ -114,7 +92,7 @@ class BookingStore(BaseModel):
                 and booking.item
                 and capacity.code in ("None", "ConditionalCheckFailed")
             ):
-                record = _record(booking.item)
+                record = BookingRecord.model_validate(booking.item)
                 if record.status == "CANCELLED":
                     raise BookingCancelled("This booking was cancelled.") from error
                 original_id = record.booking_id
@@ -134,22 +112,20 @@ class BookingStore(BaseModel):
         try:
             response = client.update_item(
                 TableName=self.table_name,
-                Key=_values({"pk": f"booking#{ticket.confirmation_id}"}),
+                Key={"pk": {"S": f"booking#{ticket.confirmation_id}"}},
                 UpdateExpression="SET #status = :admitted",
                 ConditionExpression="booking_id = :id AND #status = :reserved",
                 ExpressionAttributeNames={"#status": "status"},
-                ExpressionAttributeValues=_values(
-                    {
-                        ":id": ticket.booking_id,
-                        ":reserved": "RESERVED",
-                        ":admitted": "CHECKED_IN",
-                    }
-                ),
+                ExpressionAttributeValues={
+                    ":id": {"S": ticket.booking_id},
+                    ":reserved": {"S": "RESERVED"},
+                    ":admitted": {"S": "CHECKED_IN"},
+                },
                 ReturnValues="ALL_NEW",
             )
         except client.exceptions.ConditionalCheckFailedException as error:
             raise InvalidTicket("This ticket cannot be used for entry.") from error
-        return _record(response["Attributes"])
+        return BookingRecord.model_validate(response["Attributes"])
 
     def cancel(self, *, ticket: Ticket) -> BookingRecord:
         """Cancel an unused ticket and return its seat in the same transaction."""
@@ -165,27 +141,25 @@ class BookingStore(BaseModel):
                     {
                         "Update": {
                             "TableName": self.table_name,
-                            "Key": _values({"pk": cancelled.pk}),
+                            "Key": {"pk": {"S": cancelled.pk}},
                             "UpdateExpression": "SET #status = :cancelled",
                             "ConditionExpression": "booking_id = :id AND #status = :reserved",
                             "ExpressionAttributeNames": {"#status": "status"},
-                            "ExpressionAttributeValues": _values(
-                                {
-                                    ":id": ticket.booking_id,
-                                    ":reserved": "RESERVED",
-                                    ":cancelled": cancelled.status,
-                                }
-                            ),
+                            "ExpressionAttributeValues": {
+                                ":id": {"S": ticket.booking_id},
+                                ":reserved": {"S": "RESERVED"},
+                                ":cancelled": {"S": cancelled.status},
+                            },
                             "ReturnValuesOnConditionCheckFailure": "ALL_OLD",
                         },
                     },
                     {
                         "Update": {
                             "TableName": self.table_name,
-                            "Key": _values({"pk": "capacity"}),
+                            "Key": {"pk": {"S": "capacity"}},
                             "UpdateExpression": "SET remaining = remaining + :one",
                             "ConditionExpression": "attribute_exists(remaining)",
-                            "ExpressionAttributeValues": _values({":one": 1}),
+                            "ExpressionAttributeValues": {":one": {"N": "1"}},
                         }
                     },
                 ]
@@ -193,7 +167,10 @@ class BookingStore(BaseModel):
         except client.exceptions.TransactionCanceledException as error:
             booking, capacity = TransactionFailure.from_error(error).reasons
             if booking.code == "ConditionalCheckFailed" and capacity.code == "None":
-                if booking.item and _record(booking.item) == cancelled:
+                if (
+                    booking.item
+                    and BookingRecord.model_validate(booking.item) == cancelled
+                ):
                     return cancelled
                 raise InvalidTicket("This ticket cannot be cancelled.") from error
             raise
