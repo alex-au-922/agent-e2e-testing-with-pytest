@@ -100,10 +100,87 @@ def test_invalid_stored_booking_id_leaves_capacity_unchanged(
     )
     error = cast(dict[str, JsonValue], json.loads(response["Payload"].read()))
     assert "FunctionError" in response
-    assert "The stored booking ID is not a string" in str(error["errorMessage"])
+    assert error["errorType"] == "ValidationError"
+    assert "booking_id" in str(error["errorMessage"])
 
     # Neither the corrupted record nor the number of seats can change.
     items = dynamodb_client.scan(TableName=bookings_table, ConsistentRead=True)["Items"]
     assert len(items) == 2
     assert {"pk": {"S": "capacity"}, "remaining": {"N": "9"}} in items
-    assert {"pk": {"S": "booking#confirmed-1"}, "booking_id": {"N": "123"}} in items
+    assert {
+        "pk": {"S": "booking#confirmed-1"},
+        "booking_id": {"N": "123"},
+        "status": {"S": "RESERVED"},
+    } in items
+
+
+def test_missing_capacity_does_not_mean_sold_out(
+    lambda_client: LambdaClient,
+    booking_function: str,
+    dynamodb_client: DynamoDBClient,
+    bookings_table: str,
+) -> None:
+    """A missing capacity row is an operational error, not a full event."""
+    dynamodb_client.delete_item(
+        TableName=bookings_table,
+        Key={"pk": {"S": "capacity"}},
+    )
+    response = lambda_client.invoke(
+        FunctionName=booking_function,
+        Payload=json.dumps(
+            {"confirmation_id": "lin", "prompt": "我确认报名，帮我留一个位。"}
+        ),
+    )
+    error = cast(dict[str, JsonValue], json.loads(response["Payload"].read()))
+
+    assert "FunctionError" in response
+    assert error["errorType"] == "TransactionCanceledException"
+    assert (
+        dynamodb_client.scan(TableName=bookings_table, ConsistentRead=True)["Items"]
+        == []
+    )
+
+
+def test_failed_seat_return_keeps_the_ticket_valid(
+    lambda_client: LambdaClient,
+    booking_function: str,
+    dynamodb_client: DynamoDBClient,
+    bookings_table: str,
+) -> None:
+    """A failed seat return must never leave a half-cancelled ticket."""
+    response = lambda_client.invoke(
+        FunctionName=booking_function,
+        Payload=json.dumps(
+            {"confirmation_id": "lin", "prompt": "我确认报名，帮我留一个位。"}
+        ),
+    )
+    receipt = cast(dict[str, JsonValue], json.loads(response["Payload"].read()))
+    assert "FunctionError" not in response, receipt
+
+    # Simulate the counter going missing before cancellation.
+    dynamodb_client.delete_item(
+        TableName=bookings_table,
+        Key={"pk": {"S": "capacity"}},
+    )
+    response = lambda_client.invoke(
+        FunctionName=booking_function,
+        Payload=json.dumps(
+            {
+                "action": "cancel",
+                "confirmation_id": "lin",
+                "booking_id": receipt["booking_id"],
+            }
+        ),
+    )
+    error = cast(dict[str, JsonValue], json.loads(response["Payload"].read()))
+    assert "FunctionError" in response
+    assert error["errorType"] == "TransactionCanceledException"
+
+    items = dynamodb_client.scan(TableName=bookings_table, ConsistentRead=True)["Items"]
+    assert items == [
+        {
+            "pk": {"S": "booking#lin"},
+            "booking_id": {"S": receipt["booking_id"]},
+            "status": {"S": "RESERVED"},
+        }
+    ]

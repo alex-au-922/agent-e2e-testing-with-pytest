@@ -85,10 +85,12 @@ def test_separate_confirmations_make_separate_bookings(
     assert {
         "pk": {"S": "booking#confirmed-1"},
         "booking_id": {"S": first["booking_id"]},
+        "status": {"S": "RESERVED"},
     } in items
     assert {
         "pk": {"S": "booking#confirmed-2"},
         "booking_id": {"S": second["booking_id"]},
+        "status": {"S": "RESERVED"},
     } in items
 
 
@@ -107,7 +109,7 @@ def test_sold_out_booking_leaves_no_record_or_receipt(
     )
     error = cast(dict[str, JsonValue], json.loads(response["Payload"].read()))
     assert "FunctionError" in response
-    assert error["errorType"] == "TransactionCanceledException"
+    assert error["errorType"] == "SoldOut"
 
     # The failed transaction must leave no booking or negative balance.
     items = dynamodb_client.scan(TableName=bookings_table, ConsistentRead=True)["Items"]

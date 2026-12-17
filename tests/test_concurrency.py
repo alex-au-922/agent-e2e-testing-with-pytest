@@ -40,7 +40,7 @@ def test_two_people_compete_for_last_seat(
     (rejected,) = [response for response in responses if "FunctionError" in response]
     receipt = cast(dict[str, JsonValue], json.loads(accepted["Payload"].read()))
     error = cast(dict[str, JsonValue], json.loads(rejected["Payload"].read()))
-    assert error["errorType"] == "TransactionCanceledException"
+    assert error["errorType"] == "SoldOut"
 
     # The only booking on the list must belong to the successful caller.
     items = dynamodb_client.scan(TableName=bookings_table, ConsistentRead=True)["Items"]
@@ -49,11 +49,12 @@ def test_two_people_compete_for_last_seat(
     assert {
         "pk": {"S": f"booking#{winner}"},
         "booking_id": {"S": receipt["booking_id"]},
+        "status": {"S": "RESERVED"},
     } in items
     print("两个人争最后一个位  |  1 个报到名，另一个冇位  |  满额")
 
 
-@pytest.mark.parametrize("function_count", [2], ids=["two-lambdas"])
+@pytest.mark.parametrize(("seats", "function_count"), [(1, 2)], ids=["two-lambdas"])
 def test_two_lambdas_submit_the_same_confirmation(
     lambda_client: LambdaClient,
     booking_functions: list[str],
@@ -81,6 +82,6 @@ def test_two_lambdas_submit_the_same_confirmation(
     items = dynamodb_client.scan(TableName=bookings_table, ConsistentRead=True)["Items"]
     booking_ids = [row["booking_id"].get("S") for row in items if "booking_id" in row]
     assert first["booking_id"] == second["booking_id"]
-    assert {"pk": {"S": "capacity"}, "remaining": {"N": "9"}} in items
+    assert {"pk": {"S": "capacity"}, "remaining": {"N": "0"}} in items
     assert booking_ids == [first["booking_id"]]
-    print("同一份表交两次  |  两边都收到同一个编号  |  只登记咗一次  |  仲有 9 个位")
+    print("同一份表交两次  |  两边都收到同一个编号  |  最后一个位只扣咗一次")

@@ -6,7 +6,7 @@
 
 假设小林手机有张电子门票，门口职员喺名单搵唔到上面个编号。叫佢报多次得唔得？万一佢已经报咗名，会唔会用多一个位？
 
-我会先扮小林报一个位，再扮主办方查名单。**原本 10 个位，应该剩返 9 个。名单得一笔报名，编号仲要同小林收到嗰个一样。** 将呢几步写成 pytest 测试，以后改几多次都可以再试。就算用 AI 写嘅係普通网站，都可以咁样验收。
+我会先扮小林报一个位，再扮主办方查名单。**原本 10 个位，应该剩返 9 个。名单得一笔报名，编号仲要同小林收到嗰个一样。** 跟住试埋门口扫两次，或者未入场就撳两次退飞。将呢几步写成 pytest 测试，以后改几多次都可以再试。就算用 AI 写嘅係普通网站，都可以咁样验收。
 
 AWS Community Day 广州 · Alex Au · Hong Kong Python User Group
 
@@ -33,6 +33,7 @@ Floci 要用本机 Docker socket 开 Lambda。请喺自己信任嘅开发机用�
 uv run --locked --offline demo.py book
 uv run --locked --offline demo.py bug
 uv run --locked --offline demo.py fix
+uv run --locked --offline demo.py tickets
 ```
 
 | 跑边段 | 点解要睇 | 应该见到 |
@@ -40,18 +41,46 @@ uv run --locked --offline demo.py fix
 | [book](presentation/demo-output.md#book) | 正常交一次表 | 名单 1 笔，剩 9 位，编号对得上 |
 | [bug](presentation/demo-output.md#bug) | 登记完先超时。助手再试嗰阵，错用咗每次都会变嘅工具调用编号 | 同一份表扣咗两个位，`assert 8 == 9`，pytest 退出码为 1 |
 | [fix](presentation/demo-output.md#fix) | 再跑同一个测试，改用报名表上面嘅确认号 | 工具执行两次，小林只报咗一次名，剩返 9 个位，编号同第一次登记嗰个一样 |
+| [tickets](presentation/demo-output.md#tickets) | 同一张飞扫两次、退两次，或者门口验飞嗰阵同时退飞 | 入场一次。取消只退返一个位。两边同时做，只可以有一边成功 |
 
 `bug`、`wrong` 同 `refactor` 喺临时副本改一行或改名，唔会郁你个工作目录。单独跑 `bug` 同 `wrong` 会保留 pytest 嘅失败退出码。[台上模式](stage.py) 会检查失败原因，唔会将随便一个错误当示范成功。
+
+想跟投影片由头试一次，行 `uv run --locked --offline stage.py`。每次按 Enter 跑一段，一共 7 段。净係想试验飞同退飞，行 `uv run --locked --offline demo.py tickets`。
 
 ## 跟住一份报名表睇代码
 
 1. [测试](tests/test_booking.py) 经 Lambda Invoke 交一份已确认嘅申请。测试用另一条连接直查 DynamoDB。呢度验 API 到名单，冇模拟手机画面或者实体闸机。
-2. [入口](src/handler.py) 跟香港站一样用 Lambda Powertools 嘅 `@event_parser` 验 [BookingRequest](src/models.py)，确认号同提示都唔可以留空。[Settings](src/settings.py) 从部署环境读表名同模型名。测试用嘅地址喺 [创建 Lambda](tests/fixtures/lambdas.py) 嗰阵传入。
+2. [入口](src/handler.py) 跟香港站一样用 Lambda Powertools 嘅 `@event_parser` 验 [Request](src/models.py)。报名照旧传确认号同提示，两样都唔可以留空。验飞同退飞传确认号、报名编号同动作。[Settings](src/settings.py) 从部署环境读表名同模型名。测试用嘅地址喺 [创建 Lambda](tests/fixtures/lambdas.py) 嗰阵传入。
 3. [BookingAgent](src/agent.py) 将自己嘅 `reserve` 方法交畀 Strands。模型可以提议用工具，确认号由已验证嘅请求提供。超时后最多再试一次，冇攞到报名编号就唔会话报名成功。
-4. [BookingStore](src/booking.py) 将登记同扣位放喺一次 DynamoDB 事务。确认号未登记过、有空位，先至一齐写。重复申请就读返第一次嗰个号。
+4. [BookingStore](src/booking.py) 同 [BookingAgent](src/agent.py) 都係 Pydantic 模型。Lambda 将同一个 boto3 `Session` 交畀 Bedrock 同 BookingStore。BookingStore 收 Session 同表名，要用 DynamoDB 先由 `client` 属性攞客户端。登记同扣位喺同一笔事务做。原本张飞仲有效，重交同一份申请就攞返原编号，就算刚刚扣咗最后一个位都一样。
 5. [OpenResty](tests/fixtures/proxy.py) 喺本机代理 HTTP。[超时测试](tests/test_recovery.py) 直接写 Lua，拣第一次写入前定写入后等 4 秒。工具只等 2 秒，SDK 唔自动重试。
 
 **本机边个跑模型？** [Floci](tests/fixtures/floci.py) 模拟 Lambda、Bedrock 同 DynamoDB 嘅 AWS 接口。Floci 会用 Docker 起 Python 3.14 Lambda，同埋将 Bedrock 请求转畀 llama.cpp 跑本机 Qwen。`model` 只问模型，唔执行工具。`words` 另外开一个只回文字嘅 Floci 做对照，证明收过一句回复都唔代表报咗名。
+
+## 张飞用唔用得？退咗会点？
+
+同一个 Lambda 处理报名、验飞同退飞。`confirmation_id` 认返同一份报名表。`booking_id` 係第一次登记成功之后收到嘅编号。验飞同退飞直接核对呢两个值，模型只可以用报名工具。
+
+| 由边个做 | 交畀 Lambda 嘅资料 | 之后查到乜 |
+| --- | --- | --- |
+| 小林报名 | `{"confirmation_id":"lin","prompt":"我确认报名，帮我留一个位。"}` | 收到 `booking_id`，名单记住 `RESERVED`，空位由 10 变成 9 |
+| 门口验飞 | `{"action":"check_in","confirmation_id":"lin","booking_id":"<收到嘅编号>"}` | `CHECKED_IN`。仲有 9 个空位。再扫或者退飞都会报错 |
+| 小林未入场就退飞 | `{"action":"cancel","confirmation_id":"lin","booking_id":"<收到嘅编号>"}` | `CANCELLED`。空位由 9 变返 10。再退一次都係 10 |
+
+后两行係两种选择。要试另一种，用另一份新申请。[验飞同退飞同时到](tests/test_tickets.py)嗰阵，两个 Lambda 各自处理一个动作。pytest 接受任何一边先成功，再独立查返张飞嘅状态同空位数。试埋[退位嗰步出错](tests/test_validation.py)，张飞都要保持有效。
+
+**出错嗰阵，调用嗰边会收到乜？** [报名助手](src/agent.py) 第一次等唔到回复，会畀模型再试一次。第二次超时就抛返 `ReadTimeoutError`。Strands 将工具错误交畀回调，助手会将原本嘅异常抛返出去。pytest 会睇 Lambda 嘅 `FunctionError` 同回复入面嘅 `errorType`。
+
+| 情况 | 调用方见到嘅错误 |
+| --- | --- |
+| 新申请撞正满额 | `SoldOut` |
+| 已经取消，旧报名表迟咗送到 | `BookingCancelled` |
+| 编号唔啱、张飞用过，或者用已取消嘅飞入场 | `InvalidTicket` |
+| 模型净係回咗句说话，工具冇交返编号 | `BookingNotCompleted` |
+| 名单入面个编号格式有问题 | `ValidationError` |
+| 空位记录唔见咗，或者 DynamoDB 冇交代取消事务嘅原因 | 保留原本嘅 `TransactionCanceledException` |
+
+测试每次开新表。旧版记录冇 `status`，要复用旧名单，就要先按实际情况补返状态。呢个例子冇做旧数据迁移、身份认证或者实体闸机对接。
 
 ## 全套测试同报告
 
@@ -66,16 +95,16 @@ uv run --locked pyright
 uv run --locked --offline demo.py report
 ```
 
-[14 个测试](tests/README.md) 里面，13 个经 Lambda，1 个单独问模型。预演量度到 `src` 101/101 条语句、8/8 个分支结果。`mise run` 生成 `output/htmlcov/index.html` 同 `output/coverage.json`，`demo.py report` 另存 `output/htmlcov/report/index.html`。打开 `src/booking.py`，撳 `return original_id` 旁边嘅 `3 ctx`，就见到边 3 个测试行过呢行。
+[20 个测试](tests/README.md) 里面，19 个经 Lambda，1 个单独问模型。预演量度到 `src` 177/177 条语句、20/20 个分支结果。`mise run` 生成 `output/htmlcov/index.html` 同 `output/coverage.json`，`demo.py report` 另存 `output/htmlcov/report/index.html`。打开 `src/booking.py`，撳 `return original_id` 旁边嘅 `3 ctx`，就见到边 3 个测试行过呢行。
 
-**点解我觉得由第一日就以 100% 做目标咁抵？** 改完都要试，同一轮顺手记低漏咗边度。试吓[唔跑嗰 3 个重交嘅测试](presentation/demo-output.md#gap)，其余 11 个全部通过，覆盖率有 98.17%。打开报告，红色嗰行偏偏就係 `return original_id`。原来小林交完表收唔到回复，助手再交嗰阵会攞到咩编号，根本未试过。趁仲记得点解咁写就补返，下次再改，直接跑返同一套。
+**点解我觉得由第一日就以 100% 做目标咁抵？** 改完都要试，同一轮顺手记低漏咗边度。试吓[唔跑嗰 3 个重交嘅测试](presentation/demo-output.md#gap)，其余 17 个全部通过，覆盖率有 98.48%。打开报告，红色嗰行偏偏就係 `return original_id`。原来小林交完表收唔到回复，助手再交嗰阵会攞到咩编号，根本未试过。趁仲记得点解咁写就补返，下次再改，直接跑返同一套。
 
-[改错咗派编号嗰行](presentation/demo-output.md#wrong)，覆盖率仲係 100%。14 个测试里面，11 个通过、3 个失败。登记之后超时再交、换个 Lambda 再交、两边同时交，呢 3 个测试都要求同一份报名表攞返同一个报名编号。助手派咗新编号，名单上面仲係旧嗰个，所以门口对唔上。
+[改错咗派编号嗰行](presentation/demo-output.md#wrong)，覆盖率仲係 100%。20 个测试里面，17 个通过、3 个失败。登记之后超时再交、换个 Lambda 再交、两边同时交，呢 3 个测试都要求同一份报名表攞返同一个报名编号。助手派咗新编号，名单上面仲係旧嗰个，所以门口对唔上。
 
-[净係改个方法名](presentation/demo-output.md#refactor)，14 个测试一行都冇改，全部通过。报名接口冇变，小林收到嘅编号同名单又对得上，测试就照旧用得。
+[净係改个方法名](presentation/demo-output.md#refactor)，20 个测试一行都冇改，全部通过。报名接口冇变，小林收到嘅编号同名单又对得上，测试就照旧用得。
 
 呢次用本机接口、指定模型同几句固定问法。正式环境嘅身份权限、网络、成本、响应时间、模型表现同高峰负载，要另外验证。
 
 ## 听日个后端唔用 Python，仲试唔试得？
 
-照旧交表、查名单、对编号。只要接口同资料格式冇变，pytest 就可以用返嗰几句检查。开服务同收覆盖率要配合返个后端。Go 同 Rust 编译时开，JavaScript（Node.js）同 Java 可以启动时开。[第 41–42 页嘅实跑方法](presentation/coverage.md)有两个细例子，编译一次，直接跑执行档就攞到记录。现场用 Python 3.14 跑整套 Lambda 示范，唔使装其他语言。
+照旧交表、查名单、对编号。只要接口同资料格式冇变，pytest 就可以用返嗰几句检查。开服务同收覆盖率要配合返个后端。Go 同 Rust 编译时开，JavaScript（Node.js）同 Java 可以启动时开。[第 44–45 页嘅实跑方法](presentation/coverage.md)有两个细例子，编译一次，直接跑执行档就攞到记录。现场用 Python 3.14 跑整套 Lambda 示范，唔使装其他语言。

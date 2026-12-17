@@ -22,6 +22,7 @@ CASES = {
     "fix": AFTER,
     "timeouts": "test_retry_reserves_one_seat",
     "restart": RECOVERY,
+    "tickets": "test_tickets",
     "race": f"test_two_people_compete or {REPEATED}",
 }
 

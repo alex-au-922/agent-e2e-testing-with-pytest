@@ -43,7 +43,7 @@ def test_text_only_reply_cannot_complete_booking(
     )
     result = cast(dict[str, JsonValue], json.loads(response["Payload"].read()))
     assert "FunctionError" in response
-    assert "The agent did not complete the booking" in str(result["errorMessage"])
+    assert result["errorType"] == "BookingNotCompleted"
 
     # No booking or seat deduction should appear in the list.
     items = dynamodb_client.scan(TableName=bookings_table, ConsistentRead=True)["Items"]

@@ -167,7 +167,7 @@ def test_two_timeouts_stop_without_a_receipt(
     )
     error = cast(dict[str, JsonValue], json.loads(response["Payload"].read()))
     assert "FunctionError" in response
-    assert "The agent did not complete the booking" in str(error["errorMessage"])
+    assert error["errorType"] == "ReadTimeoutError"
 
     # Inspect the attempts in OpenResty and the actual seat count in DynamoDB.
     _, log = fault_proxy_container.get_logs()
@@ -228,3 +228,47 @@ def test_fresh_lambda_recovers_booking_after_commit(
     assert {"pk": {"S": "capacity"}, "remaining": {"N": "9"}} in items
     assert booking_ids == [original_id]
     print("换咗容器，编号冇变  |  小林只报咗一次名  |  仲有 9 个位")
+
+
+def test_transaction_error_without_item_reasons_is_preserved(
+    lambda_client: LambdaClient,
+    booking_function: str,
+    dynamodb_client: DynamoDBClient,
+    bookings_table: str,
+    fault_lua: Path,
+    fault_proxy_container: DockerContainer,
+) -> None:
+    """When AWS omits cancellation reasons, preserve the service error and message."""
+    fault_lua.write_text(
+        dedent("""\
+            return function()
+                local target = ngx.req.get_headers()["X-Amz-Target"]
+                if target == "DynamoDB_20120810.TransactWriteItems" then
+                    ngx.status = 400
+                    ngx.header.content_type = "application/x-amz-json-1.0"
+                    ngx.say([[{
+                        "__type": "TransactionCanceledException",
+                        "message": "Transaction cancelled without item details"
+                    }]])
+                    return ngx.exit(400)
+                end
+            end
+        """)
+    )
+    fault_proxy_container.get_wrapped_container().restart()
+    HttpWaitStrategy(8080, "/health").for_status_code(200).wait_until_ready(
+        fault_proxy_container
+    )
+
+    response = lambda_client.invoke(
+        FunctionName=booking_function,
+        Payload=json.dumps(
+            {"confirmation_id": "lin", "prompt": "我确认报名，帮我留一个位。"}
+        ),
+    )
+    error = cast(dict[str, JsonValue], json.loads(response["Payload"].read()))
+    assert "FunctionError" in response
+    assert error["errorType"] == "TransactionCanceledException"
+    assert "without item details" in str(error["errorMessage"])
+    items = dynamodb_client.scan(TableName=bookings_table, ConsistentRead=True)["Items"]
+    assert items == [{"pk": {"S": "capacity"}, "remaining": {"N": "10"}}]
