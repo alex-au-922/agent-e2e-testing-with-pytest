@@ -37,7 +37,7 @@ class TransactionFailure(BaseModel):
 
 
 class BookingStore(BaseModel):
-    """One confirmation owns one seat until check-in or cancellation."""
+    """确认号标识一份申请，票号用于验票和退票。每份申请最多占一个名额。"""
 
     model_config = ConfigDict(
         strict=True, extra="forbid", frozen=True, arbitrary_types_allowed=True
@@ -55,7 +55,7 @@ class BookingStore(BaseModel):
         )
 
     def reserve(self, confirmation_id: str) -> str:
-        """Claim one seat, or recover the existing receipt even at a full event."""
+        """出票和扣位必须同时成功。满座只拒绝新申请，重试返回原票号，已退票则报错。"""
         client = self.client
         booking_id = str(uuid4())
         try:
@@ -107,7 +107,7 @@ class BookingStore(BaseModel):
         return booking_id
 
     def check_in(self, *, ticket: Ticket) -> BookingRecord:
-        """Admit a matching unused ticket once. Admission never changes capacity."""
+        """票号匹配且状态为 RESERVED 才能入场。只改为 CHECKED_IN，不再扣位。"""
         client = self.client
         try:
             response = client.update_item(
@@ -128,7 +128,7 @@ class BookingStore(BaseModel):
         return BookingRecord.model_validate(response["Attributes"])
 
     def cancel(self, *, ticket: Ticket) -> BookingRecord:
-        """Cancel an unused ticket and return its seat in the same transaction."""
+        """票号相符且未入场才能退票。退票和归还名额同时生效，重复退票不会多还名额。"""
         client = self.client
         cancelled = BookingRecord(
             pk=f"booking#{ticket.confirmation_id}",
