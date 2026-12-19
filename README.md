@@ -2,7 +2,7 @@
 
 AWS Community Day 广州 · Alex Au · Hong Kong Python User Group
 
-[下载 PowerPoint](presentation/agent-e2e-guangzhou.pptx) · [本地运行结果](presentation/demo-output.md) · [测试用例](tests/README.md) · [其他语言如何收集覆盖率](presentation/coverage.md) · [素材来源](presentation/NOTICE.md)
+[下载 PDF](presentation/agent-e2e-guangzhou.pdf) · [下载 PowerPoint](presentation/agent-e2e-guangzhou.pptx) · [本地运行结果](presentation/demo-output.md) · [测试用例](tests/README.md) · [其他语言如何收集覆盖率](presentation/coverage.md) · [素材来源](presentation/NOTICE.md)
 
 **AI 一天改五次代码，小团队就要手动验收五次吗？** 和客户谈需求时，先把验收标准说清楚。把反复要做的检查写成测试，每次修改都能在本机重跑。即使你做的是普通网站，这个流程也适用。
 

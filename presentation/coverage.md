@@ -1,6 +1,6 @@
 # 后端不用 Python，怎么收集覆盖率？
 
-[PowerPoint 第 46–47 页](agent-e2e-guangzhou.pptx) · [报名服务的测试结果](demo-output.md) · [项目首页](../README.md)
+[PowerPoint 第 44–46 页](agent-e2e-guangzhou.pptx) · [报名服务的测试结果](demo-output.md) · [项目首页](../README.md)
 
 接口和数据格式不变，pytest 就可以继续提交申请、查询名单、比对票号。需要调整的是后端的启动方式和覆盖率收集工具。
 
