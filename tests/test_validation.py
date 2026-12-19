@@ -16,7 +16,7 @@ def test_blank_confirmation_is_rejected_before_writing(
 ) -> None:
     """A blank confirmation must not reserve a seat."""
     # Submit a request without a usable confirmation ID.
-    event = {"confirmation_id": "  ", "prompt": "我确认报名，帮我留一个位。"}
+    event = {"confirmation_id": "  ", "prompt": "我确认报名，请帮我留一个名额。"}
     response = lambda_client.invoke(
         FunctionName=booking_function, Payload=json.dumps(event)
     )
@@ -48,7 +48,7 @@ def test_event_cannot_redirect_the_database(
     }
     event = {
         "confirmation_id": "confirmed-1",
-        "prompt": "我确认报名，帮我留一个位。",
+        "prompt": "我确认报名，请帮我留一个名额。",
         **overrides,
     }
     response = lambda_client.invoke(
@@ -74,7 +74,10 @@ def test_invalid_stored_booking_id_leaves_capacity_unchanged(
 ) -> None:
     """A damaged record must not be replaced by a second reservation."""
     # Create a booking, then damage only its stored receipt number.
-    event = {"confirmation_id": "confirmed-1", "prompt": "我确认报名，帮我留一个位。"}
+    event = {
+        "confirmation_id": "confirmed-1",
+        "prompt": "我确认报名，请帮我留一个名额。",
+    }
     response = lambda_client.invoke(
         FunctionName=booking_function, Payload=json.dumps(event)
     )
@@ -128,7 +131,7 @@ def test_missing_capacity_does_not_mean_sold_out(
     response = lambda_client.invoke(
         FunctionName=booking_function,
         Payload=json.dumps(
-            {"confirmation_id": "lin", "prompt": "我确认报名，帮我留一个位。"}
+            {"confirmation_id": "lin", "prompt": "我确认报名，请帮我留一个名额。"}
         ),
     )
     error = cast(dict[str, JsonValue], json.loads(response["Payload"].read()))
@@ -151,7 +154,7 @@ def test_failed_seat_return_keeps_the_ticket_valid(
     response = lambda_client.invoke(
         FunctionName=booking_function,
         Payload=json.dumps(
-            {"confirmation_id": "lin", "prompt": "我确认报名，帮我留一个位。"}
+            {"confirmation_id": "lin", "prompt": "我确认报名，请帮我留一个名额。"}
         ),
     )
     receipt = cast(dict[str, JsonValue], json.loads(response["Payload"].read()))

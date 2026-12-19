@@ -37,16 +37,11 @@ def model_file() -> Path:
         return target
 
     cache.mkdir(parents=True, exist_ok=True)
-    print(f"下载 Qwen3 1.7B（1.83 GB）到 {cache}", flush=True)
     with TemporaryDirectory(dir=cache) as directory:
         temporary = Path(directory) / MODEL_FILE
         with urlopen(URL, timeout=120) as response, temporary.open("wb") as output:
-            next_update = 100_000_000
             while chunk := response.read(1024 * 1024):
                 output.write(chunk)
-                if output.tell() >= next_update:
-                    print(f"已下载 {output.tell() // 1_000_000} MB", flush=True)
-                    next_update += 100_000_000
         verify(temporary)
         temporary.replace(target)
     return target

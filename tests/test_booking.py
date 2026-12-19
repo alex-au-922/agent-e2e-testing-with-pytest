@@ -17,7 +17,10 @@ def test_one_confirmation_takes_one_seat(
 ) -> None:
     """One confirmed booking takes one seat and returns the recorded ID."""
     # Submit the confirmed request and read the receipt.
-    event = {"confirmation_id": "confirmed-1", "prompt": "我确认报名，帮我留一个位。"}
+    event = {
+        "confirmation_id": "confirmed-1",
+        "prompt": "我确认报名，请帮我留一个名额。",
+    }
     response = lambda_client.invoke(
         FunctionName=booking_function,
         Payload=json.dumps(event),
@@ -42,13 +45,6 @@ def test_one_confirmation_takes_one_seat(
     assert len(items) == 2
     assert booking_ids == [result["booking_id"]]
 
-    print(f"小林收到嘅编号  {result['booking_id']}")
-    print(f"名单记低嘅编号  {booking_ids[0]}")
-    print(
-        f"工具执行 {result['tool_calls']} 次  |  名单 {len(booking_ids)} 笔  |  "
-        f"剩 {remaining} 个位  |  编号一致"
-    )
-
 
 def test_separate_confirmations_make_separate_bookings(
     lambda_client: LambdaClient,
@@ -60,11 +56,11 @@ def test_separate_confirmations_make_separate_bookings(
     # Submit two distinct confirmations to the same booking service.
     first_event = {
         "confirmation_id": "confirmed-1",
-        "prompt": "我确认报名，帮我留一个位。",
+        "prompt": "我确认报名，请帮我留一个名额。",
     }
     second_event = {
         "confirmation_id": "confirmed-2",
-        "prompt": "我确认报名，帮我留一个位。",
+        "prompt": "我确认报名，请帮我留一个名额。",
     }
     response = lambda_client.invoke(
         FunctionName=booking_function, Payload=json.dumps(first_event)
@@ -103,7 +99,10 @@ def test_sold_out_booking_leaves_no_record_or_receipt(
 ) -> None:
     """No one can claim a seat once the event is full."""
     # Submit a valid confirmation to a sold-out event.
-    event = {"confirmation_id": "confirmed-1", "prompt": "我确认报名，帮我留一个位。"}
+    event = {
+        "confirmation_id": "confirmed-1",
+        "prompt": "我确认报名，请帮我留一个名额。",
+    }
     response = lambda_client.invoke(
         FunctionName=booking_function, Payload=json.dumps(event)
     )

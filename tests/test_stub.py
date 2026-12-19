@@ -37,7 +37,10 @@ def test_text_only_reply_cannot_complete_booking(
 ) -> None:
     """An answer without a tool call cannot reserve a seat."""
     # Submit a confirmed booking while Floci returns plain text.
-    event = {"confirmation_id": "confirmed-1", "prompt": "我确认报名，帮我留一个位。"}
+    event = {
+        "confirmation_id": "confirmed-1",
+        "prompt": "我确认报名，请帮我留一个名额。",
+    }
     response = lambda_client.invoke(
         FunctionName=booking_function, Payload=json.dumps(event)
     )
@@ -48,4 +51,3 @@ def test_text_only_reply_cannot_complete_booking(
     # No booking or seat deduction should appear in the list.
     items = dynamodb_client.scan(TableName=bookings_table, ConsistentRead=True)["Items"]
     assert items == [{"pk": {"S": "capacity"}, "remaining": {"N": "10"}}]
-    print("Floci 默认回复  |  冇执行工具  |  冇报名编号  |  冇人报名  |  仲有 10 个位")
