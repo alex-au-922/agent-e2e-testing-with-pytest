@@ -1,4 +1,4 @@
-"""Replay a confirmation after a timeout or a lost receipt."""
+"""模拟超时、回执丢失和事务错误，核对最终报名结果。"""
 
 import json
 import re
@@ -31,7 +31,12 @@ def test_retry_reserves_one_seat(
     fault_lua: Path,
     fault_proxy_container: DockerContainer,
 ) -> None:
-    """A timeout on either side of the write must cost the caller just one seat."""
+    """小林只确认一次报名，助手超时后重试也只能扣一个名额。
+
+    写入前超时，第一次请求被 OpenResty 拦下，由重试完成登记。
+    写入后超时，第一次已经登记成功，重试必须返回第一次保存的票号。
+    两次工具调用的编号不同，但名单上只能有一条报名，还剩 9 个名额。
+    """
     # Load this test's timeout rule before submitting the booking.
     fault_lua.write_text(
         dedent(
@@ -135,7 +140,11 @@ def test_two_timeouts_stop_without_a_receipt(
     fault_lua: Path,
     fault_proxy_container: DockerContainer,
 ) -> None:
-    """Repeated timeouts must not lead to an invented receipt or endless retries."""
+    """首次提交和唯一一次重试都超时，助手应停止并返回 ReadTimeoutError。
+
+    OpenResty 在写入前拦下两次请求。核对日志中只有两次尝试，
+    名单为空，10 个名额都还在。
+    """
     # Delay both writes before they reach DynamoDB.
     fault_lua.write_text(
         dedent(
@@ -183,7 +192,11 @@ def test_fresh_lambda_recovers_booking_after_commit(
     bookings_table: str,
     docker_client: DockerClient,
 ) -> None:
-    """A fresh Lambda must recover the recorded ID after a lost receipt."""
+    """第一次登记成功但回执丢失，换一个 Lambda 重交也能取回原票号。
+
+    丢弃首次响应，从名单中读出原票号，再用另一个容器提交同一确认号。
+    核对新回执上的票号与原票号一致，名单里仍只有一条报名，还剩 9 个名额。
+    """
     # Discard the first receipt without reading its booking ID.
     first, second = booking_functions
     event = {
@@ -235,7 +248,11 @@ def test_transaction_error_without_item_reasons_is_preserved(
     fault_lua: Path,
     fault_proxy_container: DockerContainer,
 ) -> None:
-    """When AWS omits cancellation reasons, preserve the service error and message."""
+    """事务失败时如果没有提供具体原因，调用方应收到原始错误。
+
+    让 OpenResty 返回缺少逐项失败原因的 TransactionCanceledException。
+    核对错误类型和消息，确认没有新增报名或扣减名额。
+    """
     fault_lua.write_text(
         dedent("""\
             return function()

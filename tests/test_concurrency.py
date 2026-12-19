@@ -1,4 +1,4 @@
-"""Compare two people competing for one seat with one confirmation submitted twice."""
+"""对比两人抢同一个名额和同一份申请提交两次的结果。"""
 
 import json
 from concurrent.futures import ThreadPoolExecutor
@@ -17,7 +17,11 @@ def test_two_people_compete_for_last_seat(
     dynamodb_client: DynamoDBClient,
     bookings_table: str,
 ) -> None:
-    """When two people race for the last seat, only one receives a ticket."""
+    """小林和小陈同时抢最后一个名额，只能有一人拿到票。
+
+    两个 Lambda 分别处理两份申请。核对名单里只有成功者的票号，
+    另一人收到 SoldOut，剩余名额为 0。
+    """
     # Send the two confirmations to different Lambda functions at the same time.
     lin = {"confirmation_id": "lin", "prompt": "我确认报名，请帮我留一个名额。"}
     chen = {"confirmation_id": "chen", "prompt": "我确认报名，请帮我留一个名额。"}
@@ -60,7 +64,10 @@ def test_two_lambdas_submit_the_same_confirmation(
     dynamodb_client: DynamoDBClient,
     bookings_table: str,
 ) -> None:
-    """Two simultaneous copies of a confirmation must return the same booking."""
+    """只剩一个名额时，两个 Lambda 同时提交同一份申请。
+
+    两次请求都应成功，返回同一个票号。名单上只有一条报名，名额刚好用完。
+    """
     # Send the identical request to two independent functions.
     event = {
         "confirmation_id": "confirmed-1",

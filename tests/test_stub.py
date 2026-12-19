@@ -1,4 +1,4 @@
-"""A control case using Floci's default Bedrock reply instead of inference."""
+"""用 Floci 的默认文字回复验证助手没有执行工具时的行为。"""
 
 import json
 from collections.abc import Iterator
@@ -15,7 +15,11 @@ from testcontainers.core.wait_strategies import HttpWaitStrategy
 
 @pytest.fixture(scope="session")
 def bedrock_internal_url(docker_network: Network, session_id: str) -> Iterator[str]:
-    """Override only the model endpoint, leaving the shared Lambda and table alone."""
+    """仅在本文件中把 Bedrock 地址指向另一个使用默认配置的 Floci。
+
+    pytest 优先选择本文件的同名 fixture，session 只决定容器复用多久。
+    创建 Lambda 和准备报名表仍使用原来的 fixture。
+    """
     container = (
         DockerContainer(
             "floci/floci:2.3.0@sha256:e0b292df4dc9559b7b1bf4f51bdda4bb8e269276236438cd03cae661260ea8a9"
@@ -35,7 +39,12 @@ def test_text_only_reply_cannot_complete_booking(
     dynamodb_client: DynamoDBClient,
     bookings_table: str,
 ) -> None:
-    """An answer without a tool call cannot reserve a seat."""
+    """用户已确认报名，但服务只回复文字，助手不能据此出票。
+
+    本文件的 fixture 把 Bedrock 请求发给未连接 Qwen 的 Floci。
+    默认回复里没有 toolUse，reserve 不会执行。Lambda 应返回
+    BookingNotCompleted，名单为空，仍有 10 个名额。
+    """
     # Submit a confirmed booking while Floci returns plain text.
     event = {
         "confirmation_id": "confirmed-1",

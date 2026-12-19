@@ -1,4 +1,4 @@
-"""Compare the receipt with the organiser’s list read directly from DynamoDB."""
+"""从报名回执和主办方名单两边核对票号与剩余名额。"""
 
 import json
 from typing import cast
@@ -15,7 +15,10 @@ def test_one_confirmation_takes_one_seat(
     dynamodb_client: DynamoDBClient,
     bookings_table: str,
 ) -> None:
-    """One confirmed booking takes one seat and returns the recorded ID."""
+    """小林确认报名一次，回执上的票号应该能在名单里查到。
+
+    直接查询 DynamoDB，核对名单上只有这一条报名，剩余名额从 10 减到 9。
+    """
     # Submit the confirmed request and read the receipt.
     event = {
         "confirmation_id": "confirmed-1",
@@ -52,7 +55,10 @@ def test_separate_confirmations_make_separate_bookings(
     dynamodb_client: DynamoDBClient,
     bookings_table: str,
 ) -> None:
-    """Separate confirmations must reserve separate seats."""
+    """两份申请的报名内容相同，确认号不同，应分别出票。
+
+    核对两个票号各自对应的确认号。名单上应有两条报名，还剩 8 个名额。
+    """
     # Submit two distinct confirmations to the same booking service.
     first_event = {
         "confirmation_id": "confirmed-1",
@@ -97,7 +103,10 @@ def test_sold_out_booking_leaves_no_record_or_receipt(
     dynamodb_client: DynamoDBClient,
     bookings_table: str,
 ) -> None:
-    """No one can claim a seat once the event is full."""
+    """名额已满时提交新申请，应该收到 SoldOut。
+
+    确认名单上没有新增报名，剩余名额仍为 0。
+    """
     # Submit a valid confirmation to a sold-out event.
     event = {
         "confirmation_id": "confirmed-1",

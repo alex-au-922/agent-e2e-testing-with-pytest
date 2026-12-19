@@ -1,4 +1,4 @@
-"""Use the same public Lambda for booking, admission and cancellation."""
+"""通过同一个 Lambda 接口报名、验票和退票。"""
 
 import json
 from concurrent.futures import ThreadPoolExecutor
@@ -16,7 +16,11 @@ def test_ticket_admits_one_person_once(
     dynamodb_client: DynamoDBClient,
     bookings_table: str,
 ) -> None:
-    """Reject the wrong number, admit the original once, then refuse a refund."""
+    """先扫错票号，再扫正确的票号，最后重复验票并尝试退票。
+
+    错票不能入场，原票仍可用一次。入场后再验票或退票都应失败，
+    名单上的状态保持 CHECKED_IN，剩余名额仍为 9。
+    """
     event = {"confirmation_id": "lin", "prompt": "我确认报名，请帮我留一个名额。"}
     response = lambda_client.invoke(
         FunctionName=booking_function,
@@ -69,7 +73,11 @@ def test_cancel_returns_one_seat_once(
     dynamodb_client: DynamoDBClient,
     bookings_table: str,
 ) -> None:
-    """Replay a cancellation, then try both the old ticket and the original form."""
+    """同一张票退两次，只能退回一个名额。
+
+    先确认错误票号不能退票，再用正确票号连续退两次。两次都应返回
+    CANCELLED，名额从 9 恢复到 10。旧票不能入场，重交原申请也不能恢复报名。
+    """
     event = {"confirmation_id": "lin", "prompt": "我确认报名，请帮我留一个名额。"}
     response = lambda_client.invoke(
         FunctionName=booking_function,
@@ -143,7 +151,11 @@ def test_check_in_and_cancellation_cannot_both_succeed(
     dynamodb_client: DynamoDBClient,
     bookings_table: str,
 ) -> None:
-    """Even across two Lambdas, a seat cannot be occupied and returned."""
+    """两个 Lambda 同时对同一张票验票和退票，只能有一个操作成功。
+
+    验票成功应剩 9 个名额，退票成功应恢复到 10 个。核对名单上的门票状态
+    与成功的操作一致，另一个操作返回 InvalidTicket。
+    """
     response = lambda_client.invoke(
         FunctionName=booking_functions[0],
         Payload=json.dumps(

@@ -1,4 +1,4 @@
-"""Reject invalid requests and damaged records without changing the list."""
+"""验证无效请求和损坏的数据不会造成错误扣减或退票。"""
 
 import json
 from typing import cast
@@ -14,7 +14,10 @@ def test_blank_confirmation_is_rejected_before_writing(
     dynamodb_client: DynamoDBClient,
     bookings_table: str,
 ) -> None:
-    """A blank confirmation must not reserve a seat."""
+    """申请确认号只有空格时，报名应被拒绝。
+
+    错误消息应指出 confirmation_id 有问题，名单为空，仍有 10 个名额。
+    """
     # Submit a request without a usable confirmation ID.
     event = {"confirmation_id": "  ", "prompt": "我确认报名，请帮我留一个名额。"}
     response = lambda_client.invoke(
@@ -35,7 +38,10 @@ def test_event_cannot_redirect_the_database(
     dynamodb_client: DynamoDBClient,
     bookings_table: str,
 ) -> None:
-    """A caller cannot choose a table, model or service endpoint."""
+    """在报名请求中夹带表名、模型名和服务地址，程序应拒绝这些配置。
+
+    确认错误消息列出每个多余字段，报名表里仍然只有初始的 10 个名额。
+    """
     # Include deployment settings in an otherwise valid request.
     overrides = {
         "endpoint": "http://floci:4566",
@@ -72,7 +78,11 @@ def test_invalid_stored_booking_id_leaves_capacity_unchanged(
     dynamodb_client: DynamoDBClient,
     bookings_table: str,
 ) -> None:
-    """A damaged record must not be replaced by a second reservation."""
+    """把已登记的票号从字符串改成数字，再提交同一份申请。
+
+    程序应返回指向 booking_id 的 ValidationError。核对原记录没有被覆盖，
+    也没有再扣一个名额。
+    """
     # Create a booking, then damage only its stored receipt number.
     event = {
         "confirmation_id": "confirmed-1",
@@ -123,7 +133,11 @@ def test_missing_capacity_does_not_mean_sold_out(
     dynamodb_client: DynamoDBClient,
     bookings_table: str,
 ) -> None:
-    """A missing capacity row is an operational error, not a full event."""
+    """删除名额记录后再报名，程序应报告事务失败。
+
+    调用方应收到 TransactionCanceledException。确认报名表仍为空，
+    避免把名额记录丢失误报成活动已满。
+    """
     dynamodb_client.delete_item(
         TableName=bookings_table,
         Key={"pk": {"S": "capacity"}},
@@ -150,7 +164,11 @@ def test_failed_seat_return_keeps_the_ticket_valid(
     dynamodb_client: DynamoDBClient,
     bookings_table: str,
 ) -> None:
-    """A failed seat return must never leave a half-cancelled ticket."""
+    """报名后删除名额记录，让退票时归还名额的操作失败。
+
+    确认退票事务整体回滚。调用方收到 TransactionCanceledException，
+    名单中保留原票号，门票状态仍为 RESERVED。
+    """
     response = lambda_client.invoke(
         FunctionName=booking_function,
         Payload=json.dumps(
